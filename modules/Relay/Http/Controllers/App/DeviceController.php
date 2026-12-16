@@ -5,7 +5,9 @@ namespace Modules\Relay\Http\Controllers\App;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Modules\Relay\Contracts\PushGateway;
 use Modules\Relay\Models\ReceiverDevice;
+use Modules\Relay\Services\PushPayload;
 use Modules\Relay\Services\ReceiverAttachment;
 
 /** The receiver page registers itself here: public key for E2E plus its Web Push subscription. */
@@ -56,6 +58,15 @@ class DeviceController
         $attachment->revoke($device);
 
         return response()->noContent();
+    }
+
+    /** POST /app/api/devices/{device}/test-push */
+    public function testPush(Request $request, ReceiverDevice $device, PushGateway $push): JsonResponse
+    {
+        self::authorizeOwner($request, $device);
+        $sent = $push->sendToDevice($device, PushPayload::forAlert(null, "test", ["ar" => "إشعار تجريبي من SimPing", "en" => "SimPing test notification"]));
+
+        return response()->json(["sent" => $sent]);
     }
 
     public static function authorizeOwner(Request $request, ReceiverDevice $device): void

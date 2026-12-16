@@ -5,6 +5,7 @@ namespace Tests\Support;
 use Illuminate\Support\Collection;
 use Modules\Lines\Models\Line;
 use Modules\Relay\Contracts\PushGateway;
+use Modules\Relay\Models\ReceiverDevice;
 
 /** Records what would be pushed; marks envelopes sent like the real gateway does. */
 class FakePushGateway implements PushGateway
@@ -26,5 +27,15 @@ class FakePushGateway implements PushGateway
     public function sendAlert(Line $line, string $code, array $text): void
     {
         $this->alerts[] = ['line_id' => $line->id, 'code' => $code, 'text' => $text];
+    }
+
+    /** @var list<array{device_id:int, payload:string}> */
+    public array $direct = [];
+
+    public function sendToDevice(ReceiverDevice $device, string $payload): bool
+    {
+        $this->direct[] = ["device_id" => $device->id, "payload" => $payload];
+
+        return true;
     }
 }

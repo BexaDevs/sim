@@ -50,6 +50,12 @@ abstract class Module
         return $this->id.'.view';
     }
 
-    /** Hook for module-specific bindings, observers, schedules. */
+    /** @var list<class-string> artisan commands this module provides */
+    public array $commands = [];
+
+    /** Hook for module-specific bindings and observers. */
     public function boot(): void {}
+
+    /** Hook for cron tasks (cPanel runs schedule:run every minute). */
+    public function schedule(\Illuminate\Console\Scheduling\Schedule $schedule): void {}
 }

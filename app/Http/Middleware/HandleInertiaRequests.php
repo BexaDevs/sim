@@ -31,6 +31,7 @@ class HandleInertiaRequests extends Middleware
             ] : null,
             'nav' => fn () => $user?->isStaff() ? $this->nav($user) : [],
             'flash' => fn () => ['success' => $request->session()->get('success'), 'error' => $request->session()->get('error')],
+            'vapidPublicKey' => fn () => \App\Support\Settings::get('vapid_public'),
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Support\Modules\ModuleRegistry;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -47,6 +48,11 @@ class ModuleServiceProvider extends ServiceProvider
                     Route::middleware('api')->prefix('api')->group($api);
                 }
             }
+
+            if ($module->commands !== []) {
+                $this->commands($module->commands);
+            }
+            $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $module->schedule($schedule));
 
             $module->boot();
         }
