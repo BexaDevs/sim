@@ -42,6 +42,10 @@ class ModuleServiceProvider extends ServiceProvider
                 if (is_file($public = $module->path('routes/public.php'))) {
                     Route::middleware('web')->group($public);
                 }
+                if (is_file($api = $module->path('routes/api.php'))) {
+                    // Device API (Android sender): bearer tokens, no session, no CSRF.
+                    Route::middleware('api')->prefix('api')->group($api);
+                }
             }
 
             $module->boot();
