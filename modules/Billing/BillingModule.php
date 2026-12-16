@@ -4,6 +4,8 @@ namespace Modules\Billing;
 
 use App\Support\Modules\Module;
 use App\Support\Settings;
+use Illuminate\Console\Scheduling\Schedule;
+use Modules\Billing\Console\WatchUsdt;
 use Modules\Billing\Services\Extender;
 use Modules\Lines\Models\Line;
 use Modules\Lines\Services\SimSync;
@@ -25,6 +27,13 @@ class BillingModule extends Module
         'billing.view' => ['ar' => 'عرض القسائم والفواتير', 'en' => 'View vouchers and invoices'],
         'billing.manage' => ['ar' => 'إنشاء القسائم وتفعيل الخطوط يدويًا', 'en' => 'Create vouchers and activate lines manually'],
     ];
+
+    public array $commands = [WatchUsdt::class];
+
+    public function schedule(Schedule $schedule): void
+    {
+        $schedule->command('simping:watch-usdt')->everyMinute()->withoutOverlapping(10);
+    }
 
     public function boot(): void
     {
