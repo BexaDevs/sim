@@ -39,7 +39,7 @@ class HandleInertiaRequests extends Middleware
     {
         $out = [];
         foreach (app(ModuleRegistry::class)->all() as $module) {
-            if (! $module->navRoute || ($module->id !== 'dashboard' && ! $user->can($module->viewPermission()))) {
+            if (! $module->navRoute || ! \Illuminate\Support\Facades\Route::has($module->navRoute) || ($module->id !== 'dashboard' && ! $user->can($module->viewPermission()))) {
                 continue;
             }
             $out[] = ['id' => $module->id, 'label' => $module->label, 'icon' => $module->icon, 'href' => route($module->navRoute, absolute: false)];
