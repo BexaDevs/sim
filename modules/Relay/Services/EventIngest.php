@@ -3,6 +3,7 @@
 namespace Modules\Relay\Services;
 
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Lines\Models\Line;
 use Modules\Relay\Contracts\PushGateway;
@@ -42,7 +43,8 @@ class EventIngest
                     'line_id' => $line->id,
                     'client_event_id' => $data['client_event_id'],
                     'type' => $data['type'],
-                    'received_at' => $data['received_at'],
+                    // Eloquent would store the wall-clock time and drop the offset: convert to UTC first.
+                    'received_at' => Carbon::parse($data['received_at'])->utc(),
                 ]);
                 $envelopes = collect($data['envelopes'])->map(fn ($e) => EventEnvelope::query()->create([
                     'line_event_id' => $event->id,

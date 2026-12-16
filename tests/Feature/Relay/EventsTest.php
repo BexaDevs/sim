@@ -157,4 +157,18 @@ class EventsTest extends TestCase
 
         $this->upload($this->body(['received_at' => 'yesterday-ish']))->assertUnprocessable();
     }
+
+    public function test_received_at_with_offset_is_stored_as_utc(): void
+    {
+        $id = $this->upload($this->body(['received_at' => '2026-12-17T13:00:00+03:00']))->assertCreated()->json('event_id');
+        $this->assertSame('2026-12-17T10:00:00+00:00', LineEvent::findOrFail($id)->received_at->toIso8601String());
+    }
+
+    public function test_received_at_accepts_kotlin_instant_precision(): void
+    {
+        foreach (['2026-12-17T10:00:00.123456789Z', '2026-12-17T10:00:00.123456Z', '2026-12-17T10:00:00Z', '2026-12-17T10:00:00.5+03:00'] as $ts) {
+            $this->upload($this->body(['received_at' => $ts]))->assertCreated();
+        }
+        $this->upload($this->body(['received_at' => '17/12/2026 10:00']))->assertUnprocessable();
+    }
 }

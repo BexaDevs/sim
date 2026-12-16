@@ -18,7 +18,8 @@ class EventController
         $data = $request->validate([
             'client_event_id' => ['required', 'uuid'],
             'type' => ['required', 'in:sms'],
-            'received_at' => ['required', 'date_format:Y-m-d\TH:i:sP,Y-m-d\TH:i:s.vP,Y-m-d\TH:i:s\Z,Y-m-d\TH:i:s.v\Z'],
+            // ISO 8601 with a zone; any fraction length (Kotlin Instant prints up to nanoseconds).
+            'received_at' => ['required', 'string', 'regex:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/', 'date'],
             'key_set_version' => ['required', 'string', 'max:32'],
             'envelopes' => ['present', 'array', 'max:20'],
             'envelopes.*.receiver_id' => ['required', 'integer', 'distinct'],
