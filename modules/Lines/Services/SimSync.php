@@ -11,12 +11,12 @@ use Modules\Lines\Models\SenderDevice;
 /** Keeps a sender's lines in step with the SIMs it reports: one line per subscription_id. */
 class SimSync
 {
-    /** @var list<callable(Line): void> run for every newly created line */
+    /** @var array<string, callable(Line): void> run for every newly created line, keyed so re-boots never duplicate */
     private static array $onCreated = [];
 
-    public static function onLineCreated(callable $callback): void
+    public static function onLineCreated(string $key, callable $callback): void
     {
-        self::$onCreated[] = $callback;
+        self::$onCreated[$key] = $callback;
     }
 
     /**

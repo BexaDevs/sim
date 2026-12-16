@@ -5,7 +5,10 @@ namespace Modules\Lines\Models;
 use App\Models\User;
 use App\Support\Settings;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Modules\Relay\Models\ReceiverDevice;
 
 /** One SIM on a sender device. Subscription state lives on the line (expires_at / suspended_at). */
 class Line extends Model
@@ -57,10 +60,28 @@ class Line extends Model
         return $seen !== null && $seen->gt(now()->subMinutes((int) Settings::get('offline_minutes', 30)));
     }
 
-    /** Placeholder until receivers exist (Task 3 overrides). */
+    public function receivers(): BelongsToMany
+    {
+        return $this->belongsToMany(ReceiverDevice::class, 'line_receiver')->withPivot('created_at');
+    }
+
+    /** @return Collection<int, ReceiverDevice> attached and not revoked, by id */
+    public function activeReceivers(): Collection
+    {
+        return $this->receivers()->whereNull('receiver_devices.revoked_at')->orderBy('receiver_devices.id')->get();
+    }
+
+    public function maxReceivers(): int
+    {
+        return (int) ($this->max_receivers ?? Settings::get('default_max_receivers', 3));
+    }
+
+    /** Changes whenever the set of receivers the sender must encrypt for changes. */
     public function keySetVersion(): string
     {
-        return 'empty';
+        $ids = $this->activeReceivers()->pluck('id')->sort()->values()->all();
+
+        return $ids === [] ? 'empty' : substr(hash('sha256', implode(',', $ids)), 0, 16);
     }
 
     /** LineDTO from the API contract. */
