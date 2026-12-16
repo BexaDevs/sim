@@ -66,7 +66,7 @@ class DeviceController
         self::authorizeOwner($request, $device);
         $sent = $push->sendToDevice($device, PushPayload::forAlert(null, "test", ["ar" => "إشعار تجريبي من SimPing", "en" => "SimPing test notification"]));
 
-        return response()->json(["sent" => $sent]);
+        return response()->json(["sent" => $sent], 202);
     }
 
     public static function authorizeOwner(Request $request, ReceiverDevice $device): void

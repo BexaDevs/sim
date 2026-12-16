@@ -12,5 +12,11 @@
     "auth.have_account": "عندك حساب؟",
     "auth.failed": "البريد أو كلمة المرور غير صحيحة.",
     "admin.title": "لوحة الإدارة",
-    "receiver.coming_soon": "صفحة المستقبِل قيد البناء."
+    "receiver.coming_soon": "صفحة المستقبِل قيد البناء.",
+    "alert.offline": "جوال الخط «:line» غير متصل منذ أكثر من :minutes دقيقة. الرسائل لن تصل حتى يعود.",
+    "alert.battery": "بطارية جوال الخط «:line» منخفضة (:battery٪). صلّه بالشاحن.",
+    "alert.permission": "تطبيق SimPing على جوال الخط «:line» فقد صلاحية قراءة الرسائل. افتحه وأعد منح الصلاحية.",
+    "alert.sim": "شريحة الخط «:line» غير موجودة في الجوال.",
+    "alert.expiry": "اشتراك الخط «:line» ينتهي في :date. جدّده حتى لا تتوقف الرسائل.",
+    "alert.test": "إشعار تجريبي من SimPing"
 }

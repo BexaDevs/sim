@@ -3,7 +3,10 @@
 namespace Modules\Lines;
 
 use App\Support\Modules\Module;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Routing\Router;
+use Modules\Lines\Console\CheckSenders;
+use Modules\Lines\Console\RemindExpiring;
 use Modules\Lines\Http\Middleware\AuthenticateSender;
 
 /** Customer lines (one per SIM), the Android sender devices that carry them, and pairing. */
@@ -23,6 +26,14 @@ class LinesModule extends Module
         'lines.view' => ['ar' => 'عرض الزبائن والخطوط وحالة الأجهزة', 'en' => 'View customers, lines and device health'],
         'lines.manage' => ['ar' => 'تمديد وإيقاف الخطوط وإلغاء الأجهزة', 'en' => 'Extend and suspend lines, revoke devices'],
     ];
+
+    public array $commands = [CheckSenders::class, RemindExpiring::class];
+
+    public function schedule(Schedule $schedule): void
+    {
+        $schedule->command('simping:check-senders')->everyMinute()->withoutOverlapping(5);
+        $schedule->command('simping:remind-expiring')->hourly()->withoutOverlapping(30);
+    }
 
     public function boot(): void
     {

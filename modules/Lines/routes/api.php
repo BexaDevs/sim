@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Lines\Http\Controllers\Sender\HeartbeatController;
 use Modules\Lines\Http\Controllers\Sender\PairController;
 use Modules\Lines\Http\Controllers\Sender\SimsController;
 
@@ -9,5 +10,6 @@ Route::prefix('sender')->group(function () {
 
     Route::middleware(['sender', 'throttle:120,1'])->group(function () {
         Route::put('/sims', SimsController::class);
+        Route::post('/heartbeat', HeartbeatController::class);
     });
 });

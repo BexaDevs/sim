@@ -20,6 +20,19 @@ class SimSync
     }
 
     /**
+     * Lines whose SIM is in $subscriptionIds are attached; the rest are marked detached. Creates nothing.
+     *
+     * @param  list<int>  $subscriptionIds
+     */
+    public function markPresent(SenderDevice $device, array $subscriptionIds): void
+    {
+        Line::query()->where('sender_device_id', $device->id)->whereIn('subscription_id', $subscriptionIds)
+            ->whereNotNull('detached_at')->update(['detached_at' => null]);
+        Line::query()->where('sender_device_id', $device->id)->whereNotIn('subscription_id', $subscriptionIds)
+            ->whereNull('detached_at')->update(['detached_at' => now()]);
+    }
+
+    /**
      * @param  list<array{subscription_id:int, slot_index:int, carrier?:string|null}>  $sims
      * @return Collection<int, Line> the device's lines, attached ones first by slot
      */
@@ -50,10 +63,7 @@ class SimSync
                 }
             }
 
-            Line::query()->where('sender_device_id', $device->id)
-                ->whereNotIn('subscription_id', $present)
-                ->whereNull('detached_at')
-                ->update(['detached_at' => now()]);
+            $this->markPresent($device, $present);
         });
 
         foreach ($created as $line) {

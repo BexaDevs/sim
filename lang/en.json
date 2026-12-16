@@ -12,5 +12,11 @@
     "auth.have_account": "Already have an account?",
     "auth.failed": "Wrong email or password.",
     "admin.title": "Admin panel",
-    "receiver.coming_soon": "The receiver page is being built."
+    "receiver.coming_soon": "The receiver page is being built.",
+    "alert.offline": "The phone for line \":line\" has been offline for over :minutes minutes. Messages will not arrive until it is back.",
+    "alert.battery": "The phone for line \":line\" is low on battery (:battery%). Plug it in.",
+    "alert.permission": "SimPing on the phone for line \":line\" lost permission to read SMS. Open it and grant it again.",
+    "alert.sim": "The SIM for line \":line\" is missing from the phone.",
+    "alert.expiry": "The subscription for line \":line\" ends on :date. Renew it so messages keep coming.",
+    "alert.test": "SimPing test notification"
 }

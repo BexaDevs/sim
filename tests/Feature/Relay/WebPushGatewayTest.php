@@ -132,7 +132,7 @@ class WebPushGatewayTest extends TestCase
         $mine = $this->makeReceiver($user);
         $this->makeReceiver($user, 'other');
 
-        $this->actingAs($user)->postJson("/app/api/devices/{$mine->id}/test-push")->assertOk()->assertJson(['sent' => true]);
+        $this->actingAs($user)->postJson("/app/api/devices/{$mine->id}/test-push")->assertAccepted()->assertJson(['sent' => true]);
         $this->assertSame([$mine->push_endpoint], array_column($this->webPush->sent, 'endpoint'));
         $this->assertSame('test', json_decode($this->webPush->sent[0]['payload'], true)['code']);
 

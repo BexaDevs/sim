@@ -14,11 +14,12 @@ class EnvelopeController
     public function index(Request $request, ReceiverDevice $device): JsonResponse
     {
         DeviceController::authorizeOwner($request, $device);
-        $data = $request->validate(['before' => ['nullable', 'integer', 'min:1']]);
+        $data = $request->validate(['before' => ['nullable', 'integer', 'min:1'], 'line' => ['nullable', 'integer']]);
 
         $envelopes = EventEnvelope::query()->with('event')
             ->where('receiver_device_id', $device->id)
             ->when($data['before'] ?? null, fn ($q, $before) => $q->where('id', '<', $before))
+            ->when($data['line'] ?? null, fn ($q, $line) => $q->whereHas('event', fn ($e) => $e->where('line_id', $line)))
             ->orderByDesc('id')->limit(50)->get();
 
         $device->forceFill(['last_seen_at' => now()])->save();

@@ -132,6 +132,10 @@ class EventsTest extends TestCase
         $this->postJson("/app/api/devices/{$a->id}/ack", ['envelope_ids' => $bIds])->assertNoContent();
         $this->assertSame(0, EventEnvelope::where('receiver_device_id', $b->id)->whereNotNull('delivered_at')->count());
 
+        $otherLine = $this->makeLine($this->user);
+        $this->assertCount(0, $this->getJson("/app/api/devices/{$a->id}/envelopes?line={$otherLine->id}")->json("envelopes"));
+        $this->assertCount(1, $this->getJson("/app/api/devices/{$a->id}/envelopes?line={$this->line->id}&before={$list[0]["id"]}")->json("envelopes"));
+
         $this->actingAs(User::factory()->create())->getJson("/app/api/devices/{$a->id}/envelopes")->assertForbidden();
     }
 
