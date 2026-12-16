@@ -2,7 +2,6 @@
 
 namespace Modules\Lines\Services;
 
-use App\Support\Settings;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Lines\Models\Line;
@@ -54,8 +53,6 @@ class SimSync
                 ]);
                 if ($isNew) {
                     $line->label = 'SIM '.((int) $sim['slot_index'] + 1);
-                    $trialDays = (int) Settings::get('trial_days', 0);
-                    $line->expires_at = $trialDays > 0 ? now()->addDays($trialDays) : null;
                 }
                 $line->save();
                 if ($isNew) {
