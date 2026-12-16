@@ -14,6 +14,11 @@ class User extends Authenticatable
     use HasFactory, HasRoles, Notifiable;
 
     /** Staff (admin panel) users; customers have no role. */
+    public function lines(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\Modules\Lines\Models\Line::class);
+    }
+
     public function isStaff(): bool
     {
         return $this->hasAnyRole(["super-admin", "admin"]);

@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 
 /** Small shared UI kit in the tasharok.org admin style (Tailwind, RTL-aware via logical classes). */
@@ -72,4 +73,31 @@ export function Stat({ label, value, tone }: { label: string; value: ReactNode; 
             <p className={`mt-1 text-2xl font-semibold ${color}`}>{value}</p>
         </div>
     );
+}
+
+export type Paginated<T> = { data: T[]; links: { url: string | null; label: string; active: boolean }[]; total: number };
+
+export function Pagination({ links }: { links: Paginated<unknown>['links'] }) {
+    if (links.length <= 3) return null;
+    return (
+        <nav className="mt-4 flex flex-wrap gap-1">
+            {links.map((l, i) =>
+                l.url ? (
+                    <a key={i} href={l.url} className={`rounded-lg px-3 py-1 text-sm ${l.active ? 'bg-slate-900 text-white' : 'border border-slate-200 hover:bg-slate-50'}`} dangerouslySetInnerHTML={{ __html: l.label }} />
+                ) : (
+                    <span key={i} className="rounded-lg px-3 py-1 text-sm text-slate-400" dangerouslySetInnerHTML={{ __html: l.label }} />
+                ),
+            )}
+        </nav>
+    );
+}
+
+export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+    return <select className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" {...props} />;
+}
+
+const toneOf: Record<string, 'green' | 'red' | 'amber' | 'slate'> = { active: 'green', paid: 'green', matched: 'green', resolved: 'green', expired: 'red', suspended: 'amber', review: 'amber', pending: 'slate' };
+
+export function StatusBadge({ status, label }: { status: string; label: string }) {
+    return <Badge tone={toneOf[status] ?? 'slate'}>{label}</Badge>;
 }

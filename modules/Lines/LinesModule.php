@@ -22,6 +22,8 @@ class LinesModule extends Module
 
     public ?string $navRoute = 'admin.lines.index';
 
+    public array $navChildren = [['label' => ['ar' => 'الزبائن', 'en' => 'Customers'], 'route' => 'admin.lines.customers.index', 'icon' => 'users']];
+
     public array $permissions = [
         'lines.view' => ['ar' => 'عرض الزبائن والخطوط وحالة الأجهزة', 'en' => 'View customers, lines and device health'],
         'lines.manage' => ['ar' => 'تمديد وإيقاف الخطوط وإلغاء الأجهزة', 'en' => 'Extend and suspend lines, revoke devices'],

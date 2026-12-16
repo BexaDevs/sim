@@ -50,7 +50,7 @@ class HealthTest extends TestCase
     public function test_heartbeat_updates_last_seen_and_returns_lines(): void
     {
         $this->sender->forceFill(['last_seen_at' => now()->subHour()])->save();
-        Settings::set('sender_latest_version', '1.2.0');
+        Settings::set('latest_app_version', '1.2.0');
         Settings::set('apk_url', 'https://s.bexaplus.com/simping.apk');
 
         $res = $this->beat(['battery' => 55])->assertOk();

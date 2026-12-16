@@ -37,7 +37,7 @@ class HeartbeatController
 
         return response()->json([
             'lines' => $lines->map->toDTO()->values(),
-            'latest_app_version' => Settings::get('sender_latest_version'),
+            'latest_app_version' => Settings::get('latest_app_version'),
             'apk_url' => Settings::get('apk_url'),
         ]);
     }

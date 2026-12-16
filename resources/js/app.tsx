@@ -15,7 +15,7 @@ const corePages = import.meta.glob<PageModule>('./pages/**/*.tsx');
 const modulePages = import.meta.glob<PageModule>('../../modules/*/ui/pages/**/*.tsx');
 
 // Admin screens: modules that only exist in the admin panel, plus anything under ui/pages/Admin/.
-const adminModules = ['Dashboard', 'Settings', 'Users', 'Lines', 'Billing'];
+const adminModules = ['Dashboard', 'Settings', 'Lines', 'Billing'];
 
 function isAdminPage(name: string) {
     if (!name.includes('::')) return false;

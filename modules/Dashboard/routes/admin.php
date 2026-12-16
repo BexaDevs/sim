@@ -1,6 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
+use Modules\Dashboard\Http\Controllers\DashboardController;
 
-Route::get('/', fn () => Inertia::render('Dashboard::Index'))->name('dashboard');
+Route::get('/', DashboardController::class)->name('dashboard');

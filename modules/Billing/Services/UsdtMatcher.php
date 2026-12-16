@@ -2,7 +2,10 @@
 
 namespace Modules\Billing\Services;
 
+use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
+use Modules\Lines\Models\Line;
 use Illuminate\Support\Facades\DB;
 use Modules\Billing\Models\UsdtInvoice;
 use Modules\Billing\Models\UsdtTransfer;
@@ -39,6 +42,19 @@ class UsdtMatcher
                 $invoice->forceFill(['status' => 'paid', 'paid_at' => $at, 'txid' => $transfer['txid']])->save();
                 $this->extender->extend($invoice->line, $invoice->months, 'usdt', $transfer['txid']);
             }
+        });
+    }
+
+    /** Staff decision for a transfer in review: credit it to a line. A transfer is credited at most once. */
+    public function resolve(UsdtTransfer $transfer, Line $line, int $months, User $admin): void
+    {
+        DB::transaction(function () use ($transfer, $line, $months, $admin) {
+            $locked = UsdtTransfer::query()->whereKey($transfer->txid)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== 'review') {
+                throw ValidationException::withMessages(['transfer' => __('admin.already_resolved')]);
+            }
+            $locked->forceFill(['status' => 'resolved', 'resolved_by' => $admin->id])->save();
+            $this->extender->extend($line, $months, 'usdt', $locked->txid, 'resolved by staff', $admin);
         });
     }
 }

@@ -23,6 +23,8 @@ class BillingModule extends Module
 
     public ?string $navRoute = 'admin.billing.vouchers.index';
 
+    public array $navChildren = [['label' => ['ar' => 'المدفوعات', 'en' => 'Payments'], 'route' => 'admin.billing.payments.index', 'icon' => 'coins']];
+
     public array $permissions = [
         'billing.view' => ['ar' => 'عرض القسائم والفواتير', 'en' => 'View vouchers and invoices'],
         'billing.manage' => ['ar' => 'إنشاء القسائم وتفعيل الخطوط يدويًا', 'en' => 'Create vouchers and activate lines manually'],

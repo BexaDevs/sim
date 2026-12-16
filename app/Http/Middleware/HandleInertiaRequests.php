@@ -44,6 +44,11 @@ class HandleInertiaRequests extends Middleware
                 continue;
             }
             $out[] = ['id' => $module->id, 'label' => $module->label, 'icon' => $module->icon, 'href' => route($module->navRoute, absolute: false)];
+            foreach ($module->navChildren as $i => $child) {
+                if (\Illuminate\Support\Facades\Route::has($child['route']) && $user->can($child['permission'] ?? $module->viewPermission())) {
+                    $out[] = ['id' => $module->id.'.'.$i, 'label' => $child['label'], 'icon' => $child['icon'] ?? $module->icon, 'href' => route($child['route'], absolute: false)];
+                }
+            }
         }
 
         return $out;
