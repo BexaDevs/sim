@@ -7,6 +7,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Modules\Lines\Models\Line;
 use Modules\Lines\Services\SimSync;
 use Modules\Relay\Console\GenerateVapidKeys;
+use Modules\Relay\Console\PurgeData;
 use Modules\Relay\Console\RetryPushes;
 use Modules\Relay\Contracts\PushGateway;
 use Modules\Relay\Services\ReceiverAttachment;
@@ -21,7 +22,7 @@ class RelayModule extends Module
 
     public int $order = 90;
 
-    public array $commands = [GenerateVapidKeys::class, RetryPushes::class];
+    public array $commands = [GenerateVapidKeys::class, RetryPushes::class, PurgeData::class];
 
     public function boot(): void
     {
@@ -34,5 +35,6 @@ class RelayModule extends Module
     public function schedule(Schedule $schedule): void
     {
         $schedule->command('simping:retry-pushes')->everyMinute()->withoutOverlapping(5);
+        $schedule->command('simping:purge')->hourly()->withoutOverlapping(60);
     }
 }
