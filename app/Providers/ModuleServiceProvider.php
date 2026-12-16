@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Providers;
+
+use App\Support\Modules\ModuleRegistry;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * Loads every module under modules/: migrations, admin routes, public routes, and boot hooks.
+ */
+class ModuleServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->singleton(ModuleRegistry::class, function () {
+            $registry = new ModuleRegistry(base_path('modules'));
+            $registry->discover();
+
+            return $registry;
+        });
+    }
+
+    public function boot(ModuleRegistry $modules): void
+    {
+        // Super admins pass every permission check; everyone else needs explicit permissions.
+        Gate::before(fn ($user) => method_exists($user, 'hasRole') && $user->hasRole('super-admin') ? true : null);
+
+        foreach ($modules->all() as $module) {
+            if (is_dir($migrations = $module->path('database/migrations'))) {
+                $this->loadMigrationsFrom($migrations);
+            }
+
+            if (! $this->app->routesAreCached()) {
+                if (is_file($admin = $module->path('routes/admin.php'))) {
+                    Route::middleware(['web', 'auth', 'admin'])
+                        ->prefix('admin')
+                        ->name('admin.')
+                        ->group($admin);
+                }
+                if (is_file($public = $module->path('routes/public.php'))) {
+                    Route::middleware('web')->group($public);
+                }
+            }
+
+            $module->boot();
+        }
+    }
+}
