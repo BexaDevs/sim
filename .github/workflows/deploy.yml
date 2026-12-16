@@ -1,0 +1,82 @@
+name: Deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      # Path on the FTP account (the cPanel main FTP user starts at /home/<user>/).
+      SERVER_DIR: simping/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, pdo_mysql, zip, gmp, bcmath
+          coverage: none
+
+      - name: Install PHP dependencies (production)
+        run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build frontend
+        run: |
+          npm ci
+          npm run build
+
+      # cPanel has no Terminal/SSH here: upload over FTP. Server-only files are never touched:
+      # .env and everything in storage/ (logs, sessions, cache).
+      - name: Upload files over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./
+          server-dir: ${{ env.SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/node_modules/**
+            tests/**
+            .env
+            storage/**
+            bootstrap/cache/*.php
+            deploy/**
+            .superpowers/**
+
+      # Uploaded last, so the server never runs migrations against half-uploaded code.
+      # Cron runs `simping:post-deploy` every minute; it finishes the deploy and deletes this marker.
+      - name: Upload deploy marker
+        run: |
+          mkdir -p marker
+          echo "${GITHUB_SHA}" > marker/pending
+
+      - name: Upload marker over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./marker/
+          server-dir: ${{ env.SERVER_DIR }}deploy/
+          state-name: .ftp-deploy-marker-state.json

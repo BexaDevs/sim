@@ -1,0 +1,6 @@
+# Serves the Laravel app from public/ when the domain's document root is the project folder.
+# (If the cPanel document root is set to .../public, this file is not used.)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

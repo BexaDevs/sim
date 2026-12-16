@@ -1,8 +1,6 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Finishes FTP deploys (see docs/DEPLOY.md). Module tasks are scheduled by each module's schedule() hook.
+Schedule::command('simping:post-deploy')->everyMinute()->withoutOverlapping(15);
