@@ -48,7 +48,7 @@ jobs:
         run: |
           rsync -a ./ dist/ \
             --exclude /.git --exclude /.github --exclude /node_modules --exclude /tests \
-            --exclude /.env --exclude /storage --exclude /deploy --exclude /dist \
+            --exclude /.env --exclude /.env.example --exclude /storage --exclude /deploy --exclude /dist \
             --exclude /.superpowers --exclude '/bootstrap/cache/*.php'
           test -f dist/vendor/autoload.php && test -f dist/public/build/manifest.json
 

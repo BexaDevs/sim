@@ -122,7 +122,9 @@ class PullDeploy extends Command
         $unsafe = $path === '' || str_starts_with($path, '/') || str_contains($path, ':')
             || in_array('..', explode('/', $path), true);
         foreach (self::PROTECTED as $protected) {
-            $unsafe = $unsafe || $path === rtrim($protected, '/') || str_starts_with($path, $protected);
+            // A file entry must match exactly; a folder entry (ending in /) covers everything inside it.
+            $unsafe = $unsafe || $path === rtrim($protected, '/')
+                || (str_ends_with($protected, '/') && str_starts_with($path, $protected));
         }
         if ($unsafe) {
             throw new RuntimeException("The build contains a forbidden path: {$name}");

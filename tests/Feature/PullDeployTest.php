@@ -95,6 +95,20 @@ class PullDeployTest extends TestCase
             && str_contains($r->url(), 'name=simping-build'));
     }
 
+    public function test_installs_files_whose_names_only_start_like_server_files(): void
+    {
+        $this->fakeGitHub([$this->artifact(7, 'abc123')], $this->zip([
+            '.env.example' => 'APP_NAME=SimPing',
+            'storage.txt' => 'x',
+            'deployer/a.php' => 'y',
+        ]));
+
+        $this->artisan('simping:pull-deploy')->assertSuccessful();
+
+        $this->assertFileExists("{$this->root}/.env.example");
+        $this->assertFileExists("{$this->root}/deployer/a.php");
+    }
+
     public function test_skips_a_build_that_is_already_deployed(): void
     {
         File::ensureDirectoryExists("{$this->root}/deploy");
