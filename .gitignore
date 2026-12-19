@@ -24,3 +24,4 @@ yarn-error.log
 /.superpowers/
 /marker/
 /deploy/
+/public/sw.js
