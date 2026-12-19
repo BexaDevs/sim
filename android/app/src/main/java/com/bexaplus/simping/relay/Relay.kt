@@ -45,7 +45,7 @@ class Relay(
         var synced = false
         for (event in store.oldestFirst()) {
             val age = clock() - event.createdAtMillis
-            if (lines.lineFor(event.subscriptionId) == null && !synced) {
+            if (lineFor(event.subscriptionId) == null && !synced) {
                 synced = true
                 try {
                     lines.update(api.syncSims(sims()))
@@ -55,7 +55,7 @@ class Relay(
                     // offline: the message waits
                 }
             }
-            val outcome = when (val line = lines.lineFor(event.subscriptionId)) {
+            val outcome = when (val line = lineFor(event.subscriptionId)) {
                 null -> if (age > UNMAPPED_TTL) Outcome.DROP else Outcome.KEEP
                 else -> send(event, line, age)
             }
@@ -68,6 +68,10 @@ class Relay(
         }
         return DrainResult(sent, kept, dropped, unpaired = false)
     }
+
+    /** Some phones don't say which SIM an SMS came in on (-1): only a single-line phone can be sure. */
+    private fun lineFor(subscriptionId: Int): LineDto? =
+        lines.lineFor(subscriptionId) ?: if (subscriptionId < 0) lines.all().singleOrNull() else null
 
     private suspend fun send(event: PendingEvent, line: LineDto, age: Long): Outcome {
         val plain = try {

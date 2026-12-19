@@ -22,6 +22,7 @@ class SmsReceiver : BroadcastReceiver() {
         val graph = Graph.get(context)
         if (!graph.session.isPaired) return
         val subscriptionId = intent.getIntExtra(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX, intent.getIntExtra("subscription", -1))
+            .takeIf { it >= 0 } ?: SubscriptionManager.getDefaultSmsSubscriptionId()
         val parts = Telephony.Sms.Intents.getMessagesFromIntent(intent).orEmpty().mapNotNull { m ->
             val from = m?.displayOriginatingAddress ?: return@mapNotNull null
             SmsPart(subscriptionId, from.take(64), m.displayMessageBody.orEmpty(), m.timestampMillis.takeIf { it > 0 } ?: System.currentTimeMillis())

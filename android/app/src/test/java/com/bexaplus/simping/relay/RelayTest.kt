@@ -253,4 +253,24 @@ class RelayTest {
         assertEquals(1, relay.drain().dropped)
         assertTrue(api.uploads.isEmpty())
     }
+
+    @Test
+    fun unknown_subscription_on_a_single_line_phone_uses_that_line() = runTest {
+        lines.update(listOf(line(7, 3)))
+        api.keySets[7] = ks("ks1", 11)
+        relay.enqueue(Sms(-1, "A", "x", now))
+
+        assertEquals(1, relay.drain().sent)
+        assertEquals(7L, api.uploads.single().lineId)
+    }
+
+    @Test
+    fun unknown_subscription_on_a_dual_sim_phone_is_not_guessed() = runTest {
+        lines.update(listOf(line(7, 3), line(8, 4)))
+        api.syncedLines = listOf(line(7, 3), line(8, 4))
+        relay.enqueue(Sms(-1, "A", "x", now))
+
+        assertEquals(1, relay.drain().kept)
+        assertTrue(api.uploads.isEmpty())
+    }
 }

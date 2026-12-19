@@ -163,7 +163,7 @@
     "app.renew_now": "Renew now",
     "app.error": "Something went wrong. Please try again.",
     "pair.title": "Link the SIM phone",
-    "pair.step1": "On the Android phone that holds the SIM, download and install the SimPing app.",
+    "pair.step1": "On the Android phone that holds the SIM, download SimPing from the link and install it. If the phone asks, allow the browser to install unknown apps.",
     "pair.download": "Download the app",
     "pair.step2": "Open the app and tap “Link”.",
     "pair.step3": "Scan the QR code or type the code below.",
