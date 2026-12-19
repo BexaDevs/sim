@@ -3,6 +3,7 @@ import type { KeyPair } from './crypto';
 export type LineDTO = {
     id: number;
     label: string | null;
+    subscription_id: number;
     slot_index: number;
     carrier: string | null;
     status: 'active' | 'expired' | 'suspended';

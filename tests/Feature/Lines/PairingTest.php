@@ -114,6 +114,6 @@ class PairingTest extends TestCase
 
         $lines = $this->actingAs($bob)->getJson('/app/api/lines')->assertOk()->json('lines');
         $this->assertCount(1, $lines);
-        $this->assertSame(['id', 'label', 'slot_index', 'carrier', 'status', 'expires_at', 'online', 'last_seen_at', 'key_set_version'], array_keys($lines[0]));
+        $this->assertSame(['id', 'label', 'subscription_id', 'slot_index', 'carrier', 'status', 'expires_at', 'online', 'last_seen_at', 'key_set_version'], array_keys($lines[0]));
     }
 }
