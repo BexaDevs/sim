@@ -7,6 +7,9 @@ import { currentEnv, deviceName, enableDevice, refreshDevice, setupState, type S
 import { getDevice, setLocale } from '../../../../resources/js/receiver/store';
 import InstallGuide from './InstallGuide';
 
+// The push subscription is checked once per app open, not on every page change.
+let refreshedThisOpen = false;
+
 /** Shows the receiver page only once this browser can receive notifications; otherwise the step that is missing. */
 export default function SetupGate({ children }: { children: ReactNode }) {
     const { auth, vapidPublicKey, locale } = usePage<SharedProps & { vapidPublicKey: string | null }>().props;
@@ -22,7 +25,8 @@ export default function SetupGate({ children }: { children: ReactNode }) {
             await setLocale(locale === 'en' ? 'en' : 'ar').catch(() => null);
             let device = await getDevice().catch(() => null);
             let next = setupState(currentEnv(device, userId));
-            if (next === 'ready' && device && vapidPublicKey) {
+            if (next === 'ready' && device && vapidPublicKey && !refreshedThisOpen) {
+                refreshedThisOpen = true;
                 device = await refreshDevice(device, vapidPublicKey);
                 next = setupState(currentEnv(device, userId));
             }
