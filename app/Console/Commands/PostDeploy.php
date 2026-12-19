@@ -32,8 +32,10 @@ class PostDeploy extends Command
                 File::ensureDirectoryExists(base_path($dir));
             }
 
-            $this->step('optimize:clear');
+            // Migrate first: on a fresh server the database cache table does not exist until now,
+            // and optimize:clear clears that cache.
             $this->step('migrate', ['--force' => true]);
+            $this->step('optimize:clear');
             $this->step('db:seed', ['--class' => RolesSeeder::class, '--force' => true]);
             $this->createFirstAdmin();
             if (! Settings::get('vapid_public')) {

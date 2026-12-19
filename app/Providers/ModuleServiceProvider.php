@@ -56,5 +56,9 @@ class ModuleServiceProvider extends ServiceProvider
 
             $module->boot();
         }
+
+        // Overlap locks live in files, not the cache store: on a fresh server the database cache tables only
+        // exist after simping:post-deploy has migrated, and that command itself runs from the scheduler.
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->useCache('file'));
     }
 }

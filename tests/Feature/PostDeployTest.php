@@ -84,4 +84,33 @@ class PostDeployTest extends TestCase
         $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->filter(fn ($e) => str_contains($e->command ?? '', 'simping:post-deploy'));
         $this->assertSame('* * * * *', $events->first()?->expression);
     }
+
+    /** A fresh server: empty database, and the cache store is the database (cache tables come with the migrations). */
+    private function freshServerWithoutCacheTables(): void
+    {
+        config(['cache.default' => 'database']);
+        \Illuminate\Support\Facades\Schema::drop('cache_locks');
+        \Illuminate\Support\Facades\Schema::drop('cache');
+        \Illuminate\Support\Facades\DB::table('migrations')->where('migration', '0001_01_01_000001_create_cache_table')->delete();
+        app('cache')->forgetDriver('database');
+    }
+
+    public function test_scheduler_overlap_checks_work_before_the_cache_tables_exist(): void
+    {
+        $this->freshServerWithoutCacheTables();
+
+        foreach (app(\Illuminate\Console\Scheduling\Schedule::class)->events() as $event) {
+            $this->assertFalse($event->mutex->exists($event), $event->command);
+        }
+    }
+
+    public function test_post_deploy_runs_before_the_cache_tables_exist(): void
+    {
+        $this->freshServerWithoutCacheTables();
+        $this->writeMarker('fresh01');
+
+        $this->artisan('simping:post-deploy')->assertSuccessful();
+
+        $this->assertFileDoesNotExist($this->marker);
+    }
 }
