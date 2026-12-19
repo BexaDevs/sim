@@ -123,5 +123,21 @@
     "settings.latest_app_version": "أحدث نسخة لتطبيق أندرويد",
     "settings.apk_url": "رابط ملف APK",
     "settings.vapid_contact": "بريد التواصل لخدمة الإشعارات",
-    "settings.vapid_missing": "لم تُنشأ بعد (شغّل simping:vapid)"
+    "settings.vapid_missing": "لم تُنشأ بعد (شغّل simping:vapid)",
+    "setup.install.title": "ثبّت SimPing على الشاشة الرئيسية",
+    "setup.install.why": "الآيفون ما بيسمح بالإشعارات إلا للتطبيقات المضافة على الشاشة الرئيسية. خطوة وحدة وبتخلص:",
+    "setup.install.step1": "اضغط زر المشاركة أسفل Safari",
+    "setup.install.step2": "اختر «إضافة إلى الشاشة الرئيسية»",
+    "setup.install.step3": "اضغط «إضافة» فوق",
+    "setup.install.step4": "افتح SimPing من أيقونته على الشاشة الرئيسية وسجّل دخولك",
+    "setup.ask.title": "فعّل الإشعارات",
+    "setup.ask.body": "لتوصلك رسائل خطك وأكواد التحقق فوراً على هذا الجهاز. الرسائل مشفّرة ولا يقرأها إلا هذا الجهاز.",
+    "setup.ask.button": "تفعيل الإشعارات",
+    "setup.ask.old_messages": "إذا استخدمت SimPing على هذا الجهاز من قبل ومسحت بياناته، الرسائل القديمة ما بتنقرا هون، والجديدة بتوصل عادي.",
+    "setup.denied.title": "الإشعارات مرفوضة",
+    "setup.denied.body": "افتح إعدادات الجهاز ← الإشعارات ← SimPing (أو إعدادات الموقع بالمتصفح) واسمح بالإشعارات، ثم ارجع لهون.",
+    "setup.unsupported.title": "هذا المتصفح لا يدعم الإشعارات",
+    "setup.unsupported.body": "استخدم Chrome على أندرويد، أو Safari على آيفون (iOS 16.4 أو أحدث).",
+    "setup.not_configured": "الإشعارات غير مجهّزة على السيرفر بعد. حاول لاحقاً.",
+    "setup.failed": "ما زبط التفعيل. تأكد من الاتصال وحاول مرة ثانية."
 }

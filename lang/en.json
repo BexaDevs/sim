@@ -123,5 +123,21 @@
     "settings.latest_app_version": "Latest Android app version",
     "settings.apk_url": "APK download URL",
     "settings.vapid_contact": "Push contact email",
-    "settings.vapid_missing": "Not generated yet (run simping:vapid)"
+    "settings.vapid_missing": "Not generated yet (run simping:vapid)",
+    "setup.install.title": "Add SimPing to your Home Screen",
+    "setup.install.why": "iPhone only allows notifications for apps on the Home Screen. It takes one step:",
+    "setup.install.step1": "Tap the Share button at the bottom of Safari",
+    "setup.install.step2": "Choose \"Add to Home Screen\"",
+    "setup.install.step3": "Tap \"Add\" at the top",
+    "setup.install.step4": "Open SimPing from its Home Screen icon and log in",
+    "setup.ask.title": "Turn on notifications",
+    "setup.ask.body": "So your line’s messages and verification codes reach this device right away. Messages are encrypted and only this device can read them.",
+    "setup.ask.button": "Turn on notifications",
+    "setup.ask.old_messages": "If you used SimPing on this device before and its data was cleared, old messages can’t be read here; new ones arrive as usual.",
+    "setup.denied.title": "Notifications are blocked",
+    "setup.denied.body": "Open the device Settings → Notifications → SimPing (or the site settings in your browser), allow notifications, then come back.",
+    "setup.unsupported.title": "This browser can’t receive notifications",
+    "setup.unsupported.body": "Use Chrome on Android, or Safari on iPhone (iOS 16.4 or later).",
+    "setup.not_configured": "Notifications aren’t set up on the server yet. Try again later.",
+    "setup.failed": "That didn’t work. Check your connection and try again."
 }
