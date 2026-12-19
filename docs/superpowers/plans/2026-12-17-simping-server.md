@@ -67,6 +67,7 @@ All JSON. Sender routes authenticate with `Authorization: Bearer <sender token>`
 
 - `LineDTO` = `{id, label, slot_index, carrier, status:"active"|"expired"|"suspended", expires_at, online:bool, last_seen_at, key_set_version}`
 - `EnvelopeDTO` = `{id, event_id, line_id, type, received_at, ciphertext}`
+- Envelope `ciphertext` (added by Plan 2, binding on Plan 3): libsodium `crypto_box_seal` of the UTF-8 JSON `{"v":1,"from":string,"body":string}` to the receiver's X25519 public key, standard base64 with padding. Test vectors: `tests/Fixtures/sealed_box.json`.
 - `InvoiceDTO` = `{id, line_id, months, address, amount:"10.003700", status:"pending"|"paid"|"expired", expires_at, paid_at}`
 - Web Push payload (JSON, built in Task 5): `{v:1, kind:"sms", envelope_id, line_id, c:ciphertext}`, or `{v:1, kind:"sms", envelope_id, line_id, fetch:true}` when it would exceed 3,000 bytes, or `{v:1, kind:"alert", line_id, code:"offline"|"battery"|"permission"|"sim"|"expiry"|"test", text:{ar,en}}`.
 
