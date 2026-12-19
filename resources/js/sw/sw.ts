@@ -1,5 +1,9 @@
 /// <reference lib="webworker" />
-// SimPing service worker. Push handling is added in Task 5.
+// SimPing service worker: decrypts pushed SMS envelopes on the device and shows them as notifications.
+import { getDevice, getLine, getLocale, putEnvelopes } from '../receiver/store';
+import type { EnvelopeDTO } from '../receiver/types';
+import { notificationFor } from './handlers';
+
 declare const self: ServiceWorkerGlobalScope;
 
 self.addEventListener('install', () => {
@@ -8,6 +12,54 @@ self.addEventListener('install', () => {
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('push', (event) => {
+    event.waitUntil(
+        (async () => {
+            let payload: unknown = null;
+            try {
+                payload = event.data?.json();
+            } catch {
+                payload = null;
+            }
+            const [device, locale] = await Promise.all([getDevice().catch(() => null), getLocale().catch(() => 'ar' as const)]);
+            const { title, options } = await notificationFor(payload, {
+                device,
+                locale,
+                getLine: (id) => getLine(id).catch(() => null),
+                putEnvelopes,
+                fetchEnvelope: async (id, lineId) => {
+                    if (!device) return null;
+                    const res = await fetch(`/app/api/devices/${device.id}/envelopes?line=${lineId}`, {
+                        credentials: 'same-origin',
+                        headers: { Accept: 'application/json' },
+                    });
+                    if (!res.ok) return null;
+                    const body = (await res.json()) as { envelopes?: EnvelopeDTO[] };
+                    return body.envelopes?.find((e) => e.id === id) ?? null;
+                },
+            });
+            await self.registration.showNotification(title, { icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', ...options });
+        })(),
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const url = (event.notification.data as { url?: string } | null)?.url ?? '/app';
+    event.waitUntil(
+        (async () => {
+            const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+            const open = windows.find((w) => new URL(w.url).pathname.startsWith('/app'));
+            if (open) {
+                await open.focus();
+                await open.navigate(url);
+                return;
+            }
+            await self.clients.openWindow(url);
+        })(),
+    );
 });
 
 export {};

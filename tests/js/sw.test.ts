@@ -1,0 +1,81 @@
+// @vitest-environment node
+import { describe, expect, test, vi } from 'vitest';
+import fixture from '../Fixtures/sealed_box.json';
+import { notificationFor, type NotifyDeps } from '../../resources/js/sw/handlers';
+import type { EnvelopeDTO, LineDTO } from '../../resources/js/receiver/types';
+
+const keys = { publicKey: fixture.public_key, privateKey: fixture.private_key };
+const box = (name: string) => fixture.cases.find((c) => c.name === name)!.ciphertext;
+const line = { id: 5, label: 'Turkcell', slot_index: 0, carrier: 'Turkcell', status: 'active' } as LineDTO;
+
+function deps(over: Partial<NotifyDeps> = {}): NotifyDeps {
+    return {
+        device: { id: 7, userId: 3, keys },
+        locale: 'ar',
+        getLine: vi.fn(async (id: number) => (id === 5 ? line : null)),
+        putEnvelopes: vi.fn(async () => {}),
+        fetchEnvelope: vi.fn(async () => null),
+        ...over,
+    };
+}
+
+describe('sms', () => {
+    test('code goes in the title, sender and body in the text; the ciphertext is stored', async () => {
+        const d = deps();
+        const n = await notificationFor({ v: 1, kind: 'sms', envelope_id: 11, line_id: 5, c: box('turkish') }, d);
+
+        expect(n.title).toBe('🔐 482913');
+        expect(n.options.body).toBe('Garanti: Şifreniz 482913. Kimseyle paylaşmayın.');
+        expect(n.options.tag).toBe('env-11');
+        expect(n.options.data).toEqual({ url: '/app/lines/5' });
+        expect(d.putEnvelopes).toHaveBeenCalledWith([expect.objectContaining({ id: 11, line_id: 5, ciphertext: box('turkish') })]);
+    });
+
+    test('without a code the title is the line name and long bodies are cut', async () => {
+        const n = await notificationFor({ v: 1, kind: 'sms', envelope_id: 12, line_id: 5, c: box('long') }, deps());
+
+        expect(n.title).toBe('Turkcell');
+        expect((n.options.body as string).length).toBeLessThanOrEqual(120);
+        expect((n.options.body as string).endsWith('…')).toBe(true);
+    });
+
+    test('fetch:true loads the envelope from the server', async () => {
+        const fetched: EnvelopeDTO = { id: 13, event_id: 4, line_id: 5, type: 'sms', received_at: '2026-12-19T10:00:00Z', ciphertext: box('arabic') };
+        const d = deps({ fetchEnvelope: vi.fn(async () => fetched) });
+        const n = await notificationFor({ v: 1, kind: 'sms', envelope_id: 13, line_id: 5, fetch: true }, d);
+
+        expect(d.fetchEnvelope).toHaveBeenCalledWith(13, 5);
+        expect(n.title).toBe('🔐 734512');
+        expect(d.putEnvelopes).toHaveBeenCalledWith([fetched]);
+    });
+
+    test('fetch failure, unknown device or a box for another key still show a generic notification', async () => {
+        const generic = { title: 'SimPing', body: 'رسالة جديدة' };
+        for (const [payload, d] of [
+            [{ v: 1, kind: 'sms', envelope_id: 14, line_id: 5, fetch: true }, deps()],
+            [{ v: 1, kind: 'sms', envelope_id: 15, line_id: 5, c: box('turkish') }, deps({ device: null })],
+            [{ v: 1, kind: 'sms', envelope_id: 16, line_id: 5, c: box('other_key') }, deps()],
+        ] as const) {
+            const n = await notificationFor(payload, d);
+            expect({ title: n.title, body: n.options.body }).toEqual(generic);
+            expect(n.options.data).toEqual({ url: '/app/lines/5' });
+        }
+    });
+});
+
+describe('alert and junk', () => {
+    test('alerts show the text in the device language', async () => {
+        const payload = { v: 1, kind: 'alert', line_id: 5, code: 'offline', text: { ar: 'الجهاز غير متصل', en: 'Phone offline' } };
+
+        expect((await notificationFor(payload, deps())).options.body).toBe('الجهاز غير متصل');
+        const en = await notificationFor(payload, deps({ locale: 'en' }));
+        expect(en.title).toBe('⚠️ SimPing');
+        expect(en.options.body).toBe('Phone offline');
+        expect(en.options.data).toEqual({ url: '/app' });
+    });
+
+    test('an unknown payload still shows a notification', async () => {
+        const n = await notificationFor('garbage', deps({ locale: 'en' }));
+        expect({ title: n.title, body: n.options.body }).toEqual({ title: 'SimPing', body: 'New message' });
+    });
+});
