@@ -8,6 +8,8 @@ name: Build for cPanel
 on:
   push:
     branches: [main]
+    # The Android app has its own workflow (android.yml); its changes don't need a server build.
+    paths-ignore: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 concurrency:
@@ -49,7 +51,7 @@ jobs:
           rsync -a ./ dist/ \
             --exclude /.git --exclude /.github --exclude /node_modules --exclude /tests \
             --exclude /.env --exclude /.env.example --exclude /storage --exclude /deploy --exclude /dist \
-            --exclude /.superpowers --exclude '/bootstrap/cache/*.php'
+            --exclude /.superpowers --exclude /android --exclude '/bootstrap/cache/*.php'
           test -f dist/vendor/autoload.php && test -f dist/public/build/manifest.json
 
       - name: Upload the build
