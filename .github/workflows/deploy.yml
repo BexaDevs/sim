@@ -1,4 +1,9 @@
-name: Deploy to cPanel
+name: Build for cPanel
+
+# Pull deploy: every push to main is built here into the "simping-build" artifact.
+# The server's cron (simping:pull-deploy) downloads the newest build with a read-only token
+# and installs it; simping:post-deploy then migrates and rebuilds caches. No FTP, no SSH,
+# and no server credentials on GitHub. See docs/DEPLOY.md.
 
 on:
   push:
@@ -6,15 +11,12 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-production
-  cancel-in-progress: false
+  group: build-main
+  cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    env:
-      # Path on the FTP account (the cPanel main FTP user starts at /home/<user>/).
-      SERVER_DIR: s.bexaplus.com/
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,43 +42,21 @@ jobs:
           npm ci
           npm run build
 
-      # cPanel has no Terminal/SSH here: upload over FTP. Server-only files are never touched:
-      # .env and everything in storage/ (logs, sessions, cache).
-      - name: Upload files over FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./
-          server-dir: ${{ env.SERVER_DIR }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
-            **/node_modules/**
-            tests/**
-            .env
-            storage/**
-            bootstrap/cache/*.php
-            deploy/**
-            .superpowers/**
-
-      # Uploaded last, so the server never runs migrations against half-uploaded code.
-      # Cron runs `simping:post-deploy` every minute; it finishes the deploy and deletes this marker.
-      - name: Upload deploy marker
+      # Server-only files never ship: .env, storage/ (logs, sessions, cache) and deploy/ (markers).
+      # simping:pull-deploy refuses a build that contains any of them.
+      - name: Assemble the build
         run: |
-          mkdir -p marker
-          echo "${GITHUB_SHA}" > marker/pending
+          rsync -a ./ dist/ \
+            --exclude /.git --exclude /.github --exclude /node_modules --exclude /tests \
+            --exclude /.env --exclude /storage --exclude /deploy --exclude /dist \
+            --exclude /.superpowers --exclude '/bootstrap/cache/*.php'
+          test -f dist/vendor/autoload.php && test -f dist/public/build/manifest.json
 
-      - name: Upload marker over FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+      - name: Upload the build
+        uses: actions/upload-artifact@v7
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./marker/
-          server-dir: ${{ env.SERVER_DIR }}deploy/
-          state-name: .ftp-deploy-marker-state.json
+          name: simping-build
+          path: dist/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error

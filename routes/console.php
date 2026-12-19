@@ -2,5 +2,7 @@
 
 use Illuminate\Support\Facades\Schedule;
 
-// Finishes FTP deploys (see docs/DEPLOY.md). Module tasks are scheduled by each module's schedule() hook.
+// Deploys (see docs/DEPLOY.md): pull-deploy installs a new GitHub build and writes deploy/pending;
+// post-deploy then migrates and rebuilds caches. Module tasks are scheduled by each module's schedule() hook.
+Schedule::command('simping:pull-deploy')->everyMinute()->withoutOverlapping(30);
 Schedule::command('simping:post-deploy')->everyMinute()->withoutOverlapping(15);
