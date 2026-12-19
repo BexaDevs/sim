@@ -28,7 +28,7 @@ class SimPingApi(
     private val baseUrl: HttpUrl,
     private val client: OkHttpClient,
     private val token: () -> String?,
-) {
+) : SenderApi {
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     @Serializable
@@ -64,12 +64,12 @@ class SimPingApi(
         return PairResult(r.token, r.account.email, r.lines)
     }
 
-    suspend fun syncSims(sims: List<SimInfo>): List<LineDto> {
+    override suspend fun syncSims(sims: List<SimInfo>): List<LineDto> {
         val body = buildJsonObject { put("sims", json.encodeToJsonElement(kotlinx.serialization.builtins.ListSerializer(SimInfo.serializer()), sims)) }
         return json.decodeFromString(LinesResponse.serializer(), ok(call("PUT", "api/sender/sims", body))).lines
     }
 
-    suspend fun keys(lineId: Long): KeySet =
+    override suspend fun keys(lineId: Long): KeySet =
         json.decodeFromString(KeySet.serializer(), ok(call("GET", "api/sender/lines/$lineId/keys", null)))
 
     suspend fun heartbeat(body: Map<String, Any?>): HeartbeatResult {
@@ -77,7 +77,7 @@ class SimPingApi(
         return HeartbeatResult(r.lines, r.latestAppVersion, r.apkUrl)
     }
 
-    suspend fun upload(
+    override suspend fun upload(
         lineId: Long,
         clientEventId: String,
         receivedAt: String,
