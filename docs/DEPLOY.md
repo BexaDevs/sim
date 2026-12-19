@@ -12,9 +12,9 @@
 3. أضف المستخدم للقاعدة مع **ALL PRIVILEGES**.
 
 ### 2. مجلد المشروع والصب دومين
-1. من **File Manager** أنشئ المجلد `/home/<user>/simping`.
+1. مجلد المشروع هو مجلد الصب دومين نفسه: `/home/<user>/s.bexaplus.com`.
 2. من **Domains** (أو Subdomains) عدّل **Document Root** للصب دومين `s.bexaplus.com` إلى:
-   `simping/public`
+   `s.bexaplus.com/public`
    (لو ما قدرت تغيّره، اتركه على `simping`؛ ملف `.htaccess` في جذر المشروع يحوّل الطلبات إلى `public/`.)
 
 ### 3. إصدار PHP
@@ -25,7 +25,7 @@
 ```
 php artisan key:generate --show
 ```
-ثم أنشئ الملف `/home/<user>/simping/.env` من File Manager بهذا المحتوى (عدّل القيم):
+ثم أنشئ الملف `/home/<user>/s.bexaplus.com/.env` من File Manager بهذا المحتوى (عدّل القيم):
 ```
 APP_NAME=SimPing
 APP_ENV=production
@@ -61,7 +61,7 @@ SIMPING_ADMIN_PASSWORD=كلمة-سر-قوية
 ### 6. الكرون
 من **Cron Jobs** أضف مهمة كل دقيقة (`* * * * *`):
 ```
-/usr/local/bin/php /home/<user>/simping/artisan schedule:run >> /dev/null 2>&1
+/usr/local/bin/php /home/<user>/s.bexaplus.com/artisan schedule:run >> /dev/null 2>&1
 ```
 مسار PHP يختلف حسب الاستضافة: خذه من صفحة **MultiPHP** (مثلًا `/opt/cpanel/ea-php83/root/usr/bin/php`).
 
