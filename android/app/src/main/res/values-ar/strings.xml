@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_relay">تحويل الرسائل</string>
+    <string name="channel_alerts">تنبيهات</string>
+    <string name="relay_title">SimPing يحوّل الرسائل</string>
+    <string name="relay_text">SimPing: رسائل هذا الجوال تُحوَّل إلى حساب %1$s</string>
+    <string name="uploading">جارٍ إرسال الرسائل…</string>
+    <string name="unpaired_title">SimPing لم يعد مربوطاً</string>
+    <string name="unpaired_text">تم إلغاء ربط هذا الجوال بالحساب. افتح SimPing لربطه من جديد.</string>
+</resources>
