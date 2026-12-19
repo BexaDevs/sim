@@ -15,5 +15,3 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Receiver home (the PWA, built in Plan 2). Placeholder page for now.
-Route::get('/app', fn () => Inertia::render('Receiver::Home'))->middleware('auth')->name('app');
