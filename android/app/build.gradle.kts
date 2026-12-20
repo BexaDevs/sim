@@ -79,8 +79,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.serialization.json)
     implementation(libs.coroutines.android)
-    implementation(libs.lazysodium.android) { exclude(group = "net.java.dev.jna") }
-    implementation("net.java.dev.jna:jna:${libs.versions.jna.get()}@aar")
+    implementation(libs.bouncycastle)
     implementation(libs.zxing.embedded)
 
     testImplementation(libs.junit)

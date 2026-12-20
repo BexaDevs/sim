@@ -10,8 +10,6 @@ import com.bexaplus.simping.crypto.Vault
 import com.bexaplus.simping.relay.MemoryKeyCache
 import com.bexaplus.simping.relay.Relay
 import com.bexaplus.simping.relay.RelayDb
-import com.goterl.lazysodium.LazySodiumAndroid
-import com.goterl.lazysodium.SodiumAndroid
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /** The app's single set of collaborators. */
@@ -24,7 +22,7 @@ class Graph private constructor(context: Context) {
     private val db = Room.databaseBuilder(app, RelayDb::class.java, "relay.db").build()
     val pending = db.pending()
     val api = SimPingApi(BuildConfig.SERVER_URL.toHttpUrl(), SimPingApi.defaultClient()) { session.token() }
-    private val sealedBox = SealedBox(LazySodiumAndroid(SodiumAndroid()))
+    private val sealedBox = SealedBox()
     val relay = Relay(
         api = api,
         sealer = { plain, pk -> sealedBox.seal(plain, pk) },

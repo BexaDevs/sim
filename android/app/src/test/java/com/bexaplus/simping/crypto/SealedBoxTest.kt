@@ -19,7 +19,7 @@ class SealedBoxTest {
     private val fixture = Json.parseToJsonElement(javaClass.getResource("/sealed_box.json")!!.readText()).jsonObject
     private val publicKey = fixture["public_key"]!!.jsonPrimitive.content
     private val privateKey = fixture["private_key"]!!.jsonPrimitive.content
-    private val box = SealedBox(sodium)
+    private val box = SealedBox()
 
     private fun open(ciphertextB64: String): ByteArray {
         val c = Base64.getDecoder().decode(ciphertextB64)
@@ -75,5 +75,20 @@ class SealedBoxTest {
     fun fixture_copy_matches_server_fixture() {
         val server = File("../../tests/Fixtures/sealed_box.json").takeIf { it.exists() } ?: File("../tests/Fixtures/sealed_box.json")
         assertArrayEquals(server.readBytes(), javaClass.getResource("/sealed_box.json")!!.readBytes())
+    }
+
+    @Test
+    fun implementation_is_pure_java_with_no_native_library() {
+        // Google Play needs 16 KB-aligned native code from Feb 2027; libsodium.so is not. Pure Java has none.
+        val src = File("src/main/java/com/bexaplus/simping/crypto/SealedBox.kt").readText()
+        assertTrue(!src.contains("lazysodium") && !src.contains("com.sun.jna"))
+    }
+
+    @Test
+    fun every_seal_uses_a_fresh_ephemeral_key() {
+        val plain = MessageCodec.encode("a", "b")
+        val a = Base64.getDecoder().decode(box.seal(plain, publicKey))
+        val b = Base64.getDecoder().decode(box.seal(plain, publicKey))
+        assertNotEquals(a.copyOf(32).toList(), b.copyOf(32).toList())
     }
 }

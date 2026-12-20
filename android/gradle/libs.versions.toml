@@ -10,7 +10,7 @@ room = "2.6.1"
 work = "2.10.0"
 okhttp = "4.12.0"
 serialization = "1.7.3"
-lazysodiumAndroid = "5.1.0"
+bouncycastle = "1.87"
 lazysodiumJava = "5.1.4"
 jna = "5.14.0"
 zxing = "4.3.0"
@@ -35,7 +35,7 @@ okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
-lazysodium-android = { module = "com.goterl:lazysodium-android", version.ref = "lazysodiumAndroid" }
+bouncycastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 lazysodium-java = { module = "com.goterl:lazysodium-java", version.ref = "lazysodiumJava" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 zxing-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxing" }
