@@ -143,10 +143,13 @@ export function Stat({
     label,
     value,
     tone,
+    icon,
 }: {
     label: string;
     value: ReactNode;
     tone?: "red" | "green";
+    /** Optional icon tile shown beside the label (iOS widget style). */
+    icon?: ReactNode;
 }) {
     const color =
         tone === "red"
@@ -155,9 +158,12 @@ export function Stat({
               ? "text-ios-green"
               : "text-neutral-900";
     return (
-        <div className="rounded-[14px] bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
-            <p className="text-[13px] text-ios-label">{label}</p>
-            <p className={`mt-1 text-[28px] font-bold tracking-tight ${color}`}>
+        <div className="rounded-[18px] bg-white p-4 shadow-[0_1px_3px_rgb(0_0_0/0.05),0_8px_24px_-12px_rgb(0_0_0/0.08)]">
+            <div className="flex items-center gap-2">
+                {icon}
+                <p className="text-[13px] font-medium text-ios-label">{label}</p>
+            </div>
+            <p className={`mt-3 text-[30px] font-bold leading-none tracking-tight ${color}`}>
                 {value}
             </p>
         </div>

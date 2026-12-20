@@ -245,5 +245,9 @@
     "account.delete_confirm": "Your account and all its data will be deleted permanently and forwarding will stop. Enter your password to confirm:",
     "account.deleted": "Account deleted.",
     "account.section": "Account",
-    "privacy.link": "Privacy policy"
+    "privacy.link": "Privacy policy",
+    "dash.activity": "Activity, last 24 h",
+    "settings.appearance": "Appearance",
+    "settings.sidebar_color": "Sidebar colour",
+    "settings.sidebar_custom": "Custom colour"
 }

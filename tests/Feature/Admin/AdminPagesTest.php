@@ -175,4 +175,23 @@ class AdminPagesTest extends TestCase
         $this->assertSame(2000, $props['stats']['push_latency_ms']);
         $this->assertSame(['/admin', '/admin/lines', '/admin/customers', '/admin/billing/vouchers', '/admin/billing/payments', '/admin/settings'], array_column($props['nav'], 'href'));
     }
+    public function test_sidebar_color_is_saved_validated_and_shared(): void
+    {
+        $admin = $this->superAdmin();
+        $base = ['default_max_receivers' => 3, 'offline_minutes' => 30, 'battery_alert_percent' => 15, 'reminder_days' => 3, 'invoice_minutes' => 60, 'trial_days' => 0];
+
+        $props = $this->actingAs($admin)->get('/admin')->viewData('page')['props'];
+        $this->assertSame('#0f172a', $props['theme']['sidebar']);
+
+        $this->actingAs($admin)->put('/admin/settings', [...$base, 'sidebar_color' => '#1E3A8A'])->assertSessionHasNoErrors();
+        $this->assertSame('#1e3a8a', Settings::get('sidebar_color'));
+        $props = $this->actingAs($admin)->get('/admin')->viewData('page')['props'];
+        $this->assertSame('#1e3a8a', $props['theme']['sidebar']);
+
+        // Anything but a plain hex colour is refused, so nothing can be injected into the page style.
+        foreach (['red', '#12345', 'url(x)', '#000;color:red'] as $bad) {
+            $this->actingAs($admin)->put('/admin/settings', [...$base, 'sidebar_color' => $bad])->assertSessionHasErrors('sidebar_color');
+        }
+        $this->assertSame('#1e3a8a', Settings::get('sidebar_color'));
+    }
 }

@@ -245,5 +245,9 @@
     "account.delete_confirm": "رح ينحذف حسابك وكل بياناته نهائياً، ويوقف تحويل الرسائل. اكتب كلمة المرور للتأكيد:",
     "account.deleted": "انحذف الحساب.",
     "account.section": "الحساب",
-    "privacy.link": "سياسة الخصوصية"
+    "privacy.link": "سياسة الخصوصية",
+    "dash.activity": "النشاط آخر 24 ساعة",
+    "settings.appearance": "المظهر",
+    "settings.sidebar_color": "لون القائمة الجانبية",
+    "settings.sidebar_custom": "لون مخصّص"
 }

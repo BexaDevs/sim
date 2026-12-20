@@ -15,6 +15,7 @@ export type SharedProps = {
     };
     nav: NavItem[];
     flash: { success?: string | null; error?: string | null };
+    theme?: { sidebar: string } | null;
     timezone?: string;
     [key: string]: unknown;
 };
