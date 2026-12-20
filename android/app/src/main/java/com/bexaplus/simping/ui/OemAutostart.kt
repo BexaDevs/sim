@@ -1,5 +1,6 @@
 package com.bexaplus.simping.ui
 
+import com.bexaplus.simping.BuildConfig
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -42,11 +43,13 @@ object OemAutostart {
         context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
 
     fun askBatteryExemption(context: Context) {
-        runCatching {
-            context.startActivity(
-                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }.onFailure { appDetails(context) }
+        // The Play build may not use the direct dialog (Play policy); it opens the system list instead.
+        val intent = if (BuildConfig.PLAY_BUILD) {
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        } else {
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
+        }
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { appDetails(context) }
     }
 }
 

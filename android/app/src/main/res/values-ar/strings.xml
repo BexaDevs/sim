@@ -41,4 +41,9 @@
     <string name="setup_autostart">فتح إعدادات التشغيل التلقائي</string>
     <string name="unpair">إلغاء ربط هذا الجوال</string>
     <string name="unpair_confirm">هذا الجوال رح يوقف تحويل الرسائل، والرسائل اللي بانتظار الإرسال رح تنمسح.</string>
+    <string name="disclosure_title">كيف يستخدم SimPing رسائلك</string>
+    <string name="disclosure_text">يقرأ SimPing رسائل SMS اللي بتوصل على شرائح هذا الجوال، ومعلومات الشريحة (رقم المنفذ والشركة)، لحتى يحوّل كل رسالة لأجهزة الاستقبال تبعك أنت. كل رسالة بتتشفّر على هذا الجوال قبل ما تنبعت، والسيرفر تبعنا ما بيقدر يقراها. الرسائل بتنمسح من السيرفر بعد ما توصل أو بعد 7 أيام. ما منبيع شي وما منستعمل شي للإعلانات. هالشي بيشتغل بالخلفية طول ما الجوال مربوط، وفيك تلغي الربط بأي وقت لتوقفه.</string>
+    <string name="disclosure_accept">موافق، كمّل</string>
+    <string name="disclosure_decline">مش هلأ</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
 </resources>

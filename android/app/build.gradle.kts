@@ -15,16 +15,31 @@ val keystorePath: String? = System.getenv("SIMPING_KEYSTORE")
 
 android {
     namespace = "com.bexaplus.simping"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.bexaplus.simping"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = ciVersionCode
         versionName = ciVersionName
         buildConfigField("String", "SERVER_URL", "\"https://s.bexaplus.com\"")
         buildConfigField("String", "SERVER_HOST", "\"s.bexaplus.com\"")
+        buildConfigField("String", "PRIVACY_URL", "\"https://s.bexaplus.com/privacy\"")
+    }
+
+    // direct: the APK served from our server (self-update banner, one-tap battery exemption).
+    // play: the Google Play bundle; Play policy forbids updating outside Play and limits the battery dialog.
+    flavorDimensions += "store"
+    productFlavors {
+        create("direct") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY_BUILD", "false")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY_BUILD", "true")
+        }
     }
 
     signingConfigs {

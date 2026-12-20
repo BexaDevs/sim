@@ -55,14 +55,25 @@ import com.bexaplus.simping.system.RelayService
 import com.bexaplus.simping.system.Work
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import kotlinx.coroutines.launch
 
 @Composable
 fun SimPingApp(graph: Graph) {
     var paired by remember { mutableStateOf(graph.session.isPaired) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val context = LocalContext.current
+    // Android 16 draws edge to edge: keep content clear of the status and navigation bars.
+    Column(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         Text("SimPing", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         if (paired) StatusScreen(graph) { paired = false } else PairScreen(graph) { paired = true }
+        TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_URL))) }) {
+            Text(stringResource(R.string.privacy_policy))
+        }
     }
 }
 
@@ -103,8 +114,19 @@ private fun PairScreen(graph: Graph, onPaired: () -> Unit) {
     }
 
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { submit(code) }
+    // Google Play "prominent disclosure": say what is collected and why before the system permission prompt.
+    var disclose by remember { mutableStateOf(false) }
     val scanner = rememberLauncherForActivityResult(ScanContract()) { result ->
-        result.contents?.let { code = it; permissions.launch(pairPermissions) }
+        result.contents?.let { code = it; disclose = true }
+    }
+    if (disclose) {
+        AlertDialog(
+            onDismissRequest = { disclose = false },
+            title = { Text(stringResource(R.string.disclosure_title)) },
+            text = { Text(stringResource(R.string.disclosure_text)) },
+            confirmButton = { TextButton(onClick = { disclose = false; permissions.launch(pairPermissions) }) { Text(stringResource(R.string.disclosure_accept)) } },
+            dismissButton = { TextButton(onClick = { disclose = false }) { Text(stringResource(R.string.disclosure_decline)) } },
+        )
     }
 
     Text(stringResource(R.string.pair_title), style = MaterialTheme.typography.titleLarge)
@@ -121,7 +143,7 @@ private fun PairScreen(graph: Graph, onPaired: () -> Unit) {
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
         modifier = Modifier.fillMaxWidth(),
     )
-    Button(onClick = { permissions.launch(pairPermissions) }, enabled = !busy && code.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+    Button(onClick = { disclose = true }, enabled = !busy && code.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
         Text(if (busy) "…" else stringResource(R.string.pair_link))
     }
     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -166,7 +188,7 @@ private fun StatusScreen(graph: Graph, onUnpaired: () -> Unit) {
 
     Text(stringResource(R.string.status_forwarding_to, graph.session.accountEmail))
 
-    if (isNewerVersion(graph.session.latestAppVersion, BuildConfig.VERSION_NAME) && graph.session.apkUrl?.startsWith(BuildConfig.SERVER_URL + "/") == true) {
+    if (!BuildConfig.PLAY_BUILD && isNewerVersion(graph.session.latestAppVersion, BuildConfig.VERSION_NAME) && graph.session.apkUrl?.startsWith(BuildConfig.SERVER_URL + "/") == true) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text(stringResource(R.string.update_available, graph.session.latestAppVersion.orEmpty()), fontWeight = FontWeight.SemiBold)

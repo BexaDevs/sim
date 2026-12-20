@@ -1,6 +1,7 @@
 name: Android sender
 
-# Tests, builds and signs the Android sender, then uploads the "simping-apk" artifact
+# Tests, builds and signs the Android sender (two builds: "direct" APK and "play" bundle),
+# uploads the "simping-play-aab" artifact for Google Play, and the "simping-apk" artifact
 # (simping.apk + version.txt). The server's cron (simping:pull-apk) installs it at
 # /download/simping.apk. The signing key comes only from repository secrets.
 
@@ -34,7 +35,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest --console=plain
+        run: ./gradlew testDirectDebugUnitTest testPlayDebugUnitTest --console=plain
 
       - name: Restore the signing key
         env:
@@ -52,16 +53,21 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --console=plain -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
+        run: ./gradlew assembleDirectRelease bundlePlayRelease --console=plain -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
 
       - name: Verify the signature
         run: |
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee certs.txt
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/direct/release/app-direct-release.apk | tee certs.txt
           if grep -q "CN=Android Debug" certs.txt; then echo "::error::Release is debug-signed"; exit 1; fi
           mkdir -p ../out
-          cp app/build/outputs/apk/release/app-release.apk ../out/simping.apk
+          cp app/build/outputs/apk/direct/release/app-direct-release.apk ../out/simping.apk
           echo "1.0.${{ github.run_number }}" > ../out/version.txt
+          # Google Play bundle: same key (upload key), uploaded by hand in Play Console (docs/PLAY.md).
+          JARSIGNER_OUT=$(jarsigner -verify -certs app/build/outputs/bundle/playRelease/app-play-release.aab 2>&1 || true)
+          if echo "$JARSIGNER_OUT" | grep -q "CN=Android Debug"; then echo "::error::Play bundle is debug-signed"; exit 1; fi
+          mkdir -p ../play
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab ../play/simping-play-1.0.${{ github.run_number }}.aab
 
       - name: Forget the signing key
         if: always()
@@ -72,4 +78,11 @@ jobs:
           name: simping-apk
           path: out/
           retention-days: 30
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: simping-play-aab
+          path: play/
+          retention-days: 90
           if-no-files-found: error

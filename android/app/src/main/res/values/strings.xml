@@ -42,4 +42,9 @@
     <string name="setup_autostart">Open auto-start settings</string>
     <string name="unpair">Unlink this phone</string>
     <string name="unpair_confirm">This phone will stop forwarding SMS. Messages waiting to be sent are deleted.</string>
+    <string name="disclosure_title">How SimPing uses your SMS</string>
+    <string name="disclosure_text">SimPing reads the SMS messages that arrive on this phone\'s SIM cards, and the SIM card details (slot and carrier), so it can forward each message to your own receiving devices. Every message is encrypted on this phone before it is sent; our server cannot read it. Messages are deleted from the server after delivery or 7 days. Nothing is sold or used for ads. This works in the background while the phone is linked; unlink at any time to stop.</string>
+    <string name="disclosure_accept">Agree and continue</string>
+    <string name="disclosure_decline">Not now</string>
+    <string name="privacy_policy">Privacy policy</string>
 </resources>
