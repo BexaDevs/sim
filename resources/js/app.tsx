@@ -1,3 +1,4 @@
+import '@fontsource-variable/cairo';
 import { createInertiaApp } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';

@@ -5,9 +5,9 @@
 @source '../js/**/*.tsx';
 @source '../../modules/*/ui/**/*.tsx';
 
-/* iOS-like system look: the system font first (San Francisco / SF Arabic on Apple devices), grouped grey background. */
+/* iOS-like look with the Cairo font everywhere (self-hosted, no request to Google), grouped grey background. */
 @theme {
-    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Arabic', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Cairo Variable', 'Cairo', -apple-system, 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
     --color-accent: #007aff;
     --color-accent-dark: #0062cc;
     --color-ios-bg: #f2f2f7;
