@@ -33,7 +33,7 @@ export default function Register() {
                     </Button>
                     <p className="text-center text-sm text-slate-600">
                         {t('auth.have_account')}{' '}
-                        <Link href="/login" className="font-medium text-slate-900 underline">
+                        <Link href="/login" className="font-semibold text-accent">
                             {t('auth.login')}
                         </Link>
                     </p>

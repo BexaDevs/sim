@@ -1,32 +1,59 @@
-import { Link } from '@inertiajs/react';
-import { useT } from '../../../../resources/js/lib/i18n';
-import type { LineDTO } from '../../../../resources/js/receiver/types';
+import { Link } from "@inertiajs/react";
+import { useT } from "../../../../resources/js/lib/i18n";
+import type { LineDTO } from "../../../../resources/js/receiver/types";
 
 export function lineName(line: LineDTO): string {
     return line.label || line.carrier || `SIM ${line.slot_index + 1}`;
 }
 
 export function daysLeft(line: LineDTO): number | null {
-    return line.expires_at ? Math.ceil((new Date(line.expires_at).getTime() - Date.now()) / 86_400_000) : null;
+    return line.expires_at
+        ? Math.ceil(
+              (new Date(line.expires_at).getTime() - Date.now()) / 86_400_000,
+          )
+        : null;
 }
 
 export default function LineCard({ line }: { line: LineDTO }) {
     const { t, date } = useT();
     const left = daysLeft(line);
     return (
-        <Link href={`/app/lines/${line.id}`} className="block rounded-2xl bg-white p-4 shadow-sm transition hover:shadow">
-            <div className="flex items-center justify-between gap-3">
+        <Link
+            href={`/app/lines/${line.id}`}
+            className="flex items-center gap-3 px-4 py-3 transition active:bg-ios-bg"
+        >
+            <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-lg text-white ${line.status === "active" ? "bg-ios-green" : "bg-ios-label"}`}
+            >
+                📶
+            </span>
+            <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                    <span className={`h-2.5 w-2.5 rounded-full ${line.online ? 'bg-emerald-500' : 'bg-slate-300'}`} title={t(line.online ? 'app.online' : 'app.offline')} />
-                    <span className="font-semibold">{lineName(line)}</span>
-                    {line.carrier && line.label && <span className="text-sm text-slate-500">{line.carrier}</span>}
+                    <span className="truncate text-[17px] font-semibold">
+                        {lineName(line)}
+                    </span>
+                    {line.carrier && line.label && (
+                        <span className="truncate text-[13px] text-ios-label">
+                            {line.carrier}
+                        </span>
+                    )}
                 </div>
-                <span className={`text-xs ${line.status === 'active' ? 'text-emerald-700' : 'text-red-600'}`}>{t(`app.status.${line.status}`)}</span>
+                <div
+                    className={`truncate text-[13px] ${left !== null && left <= 3 ? "text-ios-red" : "text-ios-label"}`}
+                >
+                    <span
+                        className={`me-1 inline-block h-2 w-2 rounded-full align-middle ${line.online ? "bg-ios-green" : "bg-neutral-300"}`}
+                        title={t(line.online ? "app.online" : "app.offline")}
+                    />
+                    {line.status !== "active"
+                        ? t(`app.status.${line.status}`)
+                        : line.expires_at
+                          ? t("app.expires", { date: date(line.expires_at) })
+                          : t("app.no_expiry")}
+                    {!line.online && <span> · {t("app.phone_offline")}</span>}
+                </div>
             </div>
-            <div className={`mt-2 text-sm ${left !== null && left <= 3 ? 'text-red-600' : 'text-slate-500'}`}>
-                {line.expires_at ? t('app.expires', { date: date(line.expires_at) }) : t('app.no_expiry')}
-                {!line.online && <span className="ms-2 text-slate-400">· {t('app.phone_offline')}</span>}
-            </div>
+            <span className="text-xl text-neutral-300 rtl:rotate-180">›</span>
         </Link>
     );
 }

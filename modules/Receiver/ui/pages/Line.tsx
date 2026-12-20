@@ -1,15 +1,26 @@
-import { Head, Link } from '@inertiajs/react';
-import { useCallback, useEffect, useState } from 'react';
-import { Button } from '../../../../resources/js/components/ui';
-import { useT } from '../../../../resources/js/lib/i18n';
-import { apiFetch } from '../../../../resources/js/receiver/api';
-import { openEnvelope, type Message } from '../../../../resources/js/receiver/crypto';
-import { getDevice, listEnvelopes, purgeOlderThan, putEnvelopes } from '../../../../resources/js/receiver/store';
-import type { EnvelopeDTO, LineDTO } from '../../../../resources/js/receiver/types';
-import AppNav from '../components/AppNav';
-import { lineName } from '../components/LineCard';
-import MessageItem from '../components/MessageItem';
-import SetupGate from '../components/SetupGate';
+import { Head, Link } from "@inertiajs/react";
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "../../../../resources/js/components/ui";
+import { useT } from "../../../../resources/js/lib/i18n";
+import { apiFetch } from "../../../../resources/js/receiver/api";
+import {
+    openEnvelope,
+    type Message,
+} from "../../../../resources/js/receiver/crypto";
+import {
+    getDevice,
+    listEnvelopes,
+    purgeOlderThan,
+    putEnvelopes,
+} from "../../../../resources/js/receiver/store";
+import type {
+    EnvelopeDTO,
+    LineDTO,
+} from "../../../../resources/js/receiver/types";
+import AppNav from "../components/AppNav";
+import { lineName } from "../components/LineCard";
+import MessageItem from "../components/MessageItem";
+import SetupGate from "../components/SetupGate";
 
 type Item = { envelope: EnvelopeDTO; message: Message | null };
 
@@ -26,36 +37,63 @@ function Messages({ line }: { line: LineDTO }) {
             if (!device) return;
             let serverCount = 0;
             try {
-                const q = new URLSearchParams({ line: String(line.id), ...(before ? { before: String(before) } : {}) });
-                const { envelopes } = await apiFetch<{ envelopes: EnvelopeDTO[] }>(`/app/api/devices/${device.id}/envelopes?${q}`);
+                const q = new URLSearchParams({
+                    line: String(line.id),
+                    ...(before ? { before: String(before) } : {}),
+                });
+                const { envelopes } = await apiFetch<{
+                    envelopes: EnvelopeDTO[];
+                }>(`/app/api/devices/${device.id}/envelopes?${q}`);
                 serverCount = envelopes.length;
                 await putEnvelopes(envelopes);
                 if (envelopes.length) {
-                    await apiFetch(`/app/api/devices/${device.id}/ack`, { method: 'POST', body: { envelope_ids: envelopes.map((e) => e.id) } }).catch(() => null);
+                    await apiFetch(`/app/api/devices/${device.id}/ack`, {
+                        method: "POST",
+                        body: { envelope_ids: envelopes.map((e) => e.id) },
+                    }).catch(() => null);
                 }
             } catch {
                 // offline: show what this device already has
             }
             const stored = await listEnvelopes(line.id, before);
-            const opened = await Promise.all(stored.map(async (e) => ({ envelope: e, message: await openEnvelope(e.ciphertext, device.keys) })));
-            setItems((prev) => (before ? [...(prev ?? []), ...opened] : opened));
+            const opened = await Promise.all(
+                stored.map(async (e) => ({
+                    envelope: e,
+                    message: await openEnvelope(e.ciphertext, device.keys),
+                })),
+            );
+            setItems((prev) =>
+                before ? [...(prev ?? []), ...opened] : opened,
+            );
             setMore(stored.length === 50 || serverCount === 50);
         },
         [line.id],
     );
 
     useEffect(() => {
-        void purgeOlderThan(30).catch(() => null).then(() => load());
+        void purgeOlderThan(30)
+            .catch(() => null)
+            .then(() => load());
     }, [load]);
 
-    if (items === null) return <p className="py-10 text-center text-slate-500">…</p>;
-    if (items.length === 0) return <p className="rounded-2xl bg-white p-6 text-center text-slate-500 shadow-sm">{t('app.no_messages')}</p>;
+    if (items === null)
+        return <p className="py-10 text-center text-ios-label">…</p>;
+    if (items.length === 0)
+        return (
+            <p className="rounded-[14px] bg-white p-6 text-center text-ios-label">
+                {t("app.no_messages")}
+            </p>
+        );
 
     return (
         <>
             <ul className="space-y-3">
                 {items.map((i) => (
-                    <MessageItem key={i.envelope.id} receivedAt={i.envelope.received_at} message={i.message} />
+                    <MessageItem
+                        key={i.envelope.id}
+                        receivedAt={i.envelope.received_at}
+                        message={i.message}
+                    />
                 ))}
             </ul>
             {more && (
@@ -69,7 +107,7 @@ function Messages({ line }: { line: LineDTO }) {
                         setBusy(false);
                     }}
                 >
-                    {t('app.load_more')}
+                    {t("app.load_more")}
                 </Button>
             )}
         </>
@@ -83,14 +121,25 @@ export default function Line({ line }: { line: LineDTO }) {
             <Head title={lineName(line)} />
             <AppNav current={null} />
             <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-xl font-bold">{lineName(line)}</h1>
-                <Link href={`/app/lines/${line.id}/pay`} className="text-sm text-slate-600 underline">
-                    {t('app.renew')}
+                <h1 className="text-[26px] font-bold tracking-tight">
+                    {lineName(line)}
+                </h1>
+                <Link
+                    href={`/app/lines/${line.id}/pay`}
+                    className="text-sm text-slate-600 underline"
+                >
+                    {t("app.renew")}
                 </Link>
             </div>
-            {line.status !== 'active' && (
-                <Link href={`/app/lines/${line.id}/pay`} className="mb-4 block rounded-2xl bg-red-50 p-4 text-red-700">
-                    {t(`app.inactive.${line.status}`)} <span className="font-semibold underline">{t('app.renew_now')}</span>
+            {line.status !== "active" && (
+                <Link
+                    href={`/app/lines/${line.id}/pay`}
+                    className="mb-4 block rounded-2xl bg-red-50 p-4 text-red-700"
+                >
+                    {t(`app.inactive.${line.status}`)}{" "}
+                    <span className="font-semibold underline">
+                        {t("app.renew_now")}
+                    </span>
                 </Link>
             )}
             <Messages line={line} />

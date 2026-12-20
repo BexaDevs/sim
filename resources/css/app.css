@@ -5,6 +5,36 @@
 @source '../js/**/*.tsx';
 @source '../../modules/*/ui/**/*.tsx';
 
+/* iOS-like system look: the system font first (San Francisco / SF Arabic on Apple devices), grouped grey background. */
 @theme {
-    --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Arabic', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
+    --color-accent: #007aff;
+    --color-accent-dark: #0062cc;
+    --color-ios-bg: #f2f2f7;
+    --color-ios-sep: #e5e5ea;
+    --color-ios-label: #8e8e93;
+    --color-ios-green: #34c759;
+    --color-ios-red: #ff3b30;
+    --color-ios-orange: #ff9500;
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-font-smoothing: antialiased;
+    }
+    body {
+        background: var(--color-ios-bg);
+        color: #1c1c1e;
+    }
+}
+
+@utility glass {
+    background: rgb(249 249 249 / 0.82);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+@utility pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

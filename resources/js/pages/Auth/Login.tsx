@@ -31,7 +31,7 @@ export default function Login() {
                     </Button>
                     <p className="text-center text-sm text-slate-600">
                         {t('auth.no_account')}{' '}
-                        <Link href="/register" className="font-medium text-slate-900 underline">
+                        <Link href="/register" className="font-semibold text-accent">
                             {t('auth.register')}
                         </Link>
                     </p>
