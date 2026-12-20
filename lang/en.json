@@ -232,5 +232,18 @@
     "pp.mock.scan": "Scan apps",
     "pp.mock.improve": "Improve detection",
     "pp.mock.downloads": "Downloads",
-    "pp.mock.install": "Install"
+    "pp.mock.install": "Install",
+    "account.wrong_password": "The password is incorrect.",
+    "account.delete_title": "Delete your account",
+    "account.delete_step1": "Sign in at s.bexaplus.com.",
+    "account.delete_step2": "Open Settings.",
+    "account.delete_step3": "Tap “Delete account” and enter your password to confirm.",
+    "account.delete_what": "What is deleted",
+    "account.delete_what_text": "Your account is deleted immediately with all your lines, sender and receiving devices, encrypted messages and subscription history. This cannot be undone. Backups are deleted automatically within 7 days.",
+    "account.delete_go": "Go to Settings",
+    "account.delete_button": "Delete account",
+    "account.delete_confirm": "Your account and all its data will be deleted permanently and forwarding will stop. Enter your password to confirm:",
+    "account.deleted": "Account deleted.",
+    "account.section": "Account",
+    "privacy.link": "Privacy policy"
 }

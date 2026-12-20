@@ -97,13 +97,43 @@ export default function Settings() {
                     ))}
                 </div>
             </div>
-            <Button
-                variant="ghost"
-                className="mt-4 w-full"
-                onClick={() => router.post("/logout")}
-            >
-                {t("auth.logout")}
-            </Button>
+            <div className="mt-4 space-y-3 rounded-[14px] bg-white p-5">
+                <h2 className="font-semibold">{t("account.section")}</h2>
+                <Button
+                    variant="ghost"
+                    className="w-full"
+                    onClick={() => router.post("/logout")}
+                >
+                    {t("auth.logout")}
+                </Button>
+                <Button
+                    variant="danger"
+                    className="w-full"
+                    onClick={() => {
+                        const password = prompt(t("account.delete_confirm"));
+                        if (!password) return;
+                        void run(async () => {
+                            await apiFetch("/app/api/account", {
+                                method: "DELETE",
+                                body: { password },
+                            });
+                            await clearHistory();
+                            await forgetDevice();
+                            const reg =
+                                await navigator.serviceWorker?.getRegistration();
+                            await (
+                                await reg?.pushManager.getSubscription()
+                            )?.unsubscribe();
+                            window.location.href = "/login";
+                        }, t("account.deleted"));
+                    }}
+                >
+                    {t("account.delete_button")}
+                </Button>
+                <a href="/privacy" className="block text-center text-[15px] text-accent">
+                    {t("privacy.link")}
+                </a>
+            </div>
         </SetupGate>
     );
 }

@@ -232,5 +232,18 @@
     "pp.mock.scan": "فحص التطبيقات",
     "pp.mock.improve": "تحسين الكشف",
     "pp.mock.downloads": "التنزيلات",
-    "pp.mock.install": "تثبيت"
+    "pp.mock.install": "تثبيت",
+    "account.wrong_password": "كلمة المرور غير صحيحة.",
+    "account.delete_title": "حذف الحساب",
+    "account.delete_step1": "سجّل الدخول على s.bexaplus.com.",
+    "account.delete_step2": "افتح الإعدادات.",
+    "account.delete_step3": "اضغط «حذف الحساب» واكتب كلمة المرور للتأكيد.",
+    "account.delete_what": "شو بينحذف",
+    "account.delete_what_text": "بينحذف حسابك فوراً مع كل خطوطك، وأجهزة الإرسال والاستقبال، والرسائل المشفّرة، وسجل الاشتراكات. الحذف نهائي. النسخ الاحتياطية بتنحذف تلقائياً خلال 7 أيام.",
+    "account.delete_go": "روح على الإعدادات",
+    "account.delete_button": "حذف الحساب",
+    "account.delete_confirm": "رح ينحذف حسابك وكل بياناته نهائياً، ويوقف تحويل الرسائل. اكتب كلمة المرور للتأكيد:",
+    "account.deleted": "انحذف الحساب.",
+    "account.section": "الحساب",
+    "privacy.link": "سياسة الخصوصية"
 }
