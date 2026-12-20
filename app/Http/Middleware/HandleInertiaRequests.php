@@ -31,12 +31,12 @@ class HandleInertiaRequests extends Middleware
             ] : null,
             'nav' => fn () => $user?->isStaff() ? $this->nav($user) : [],
             'flash' => fn () => ['success' => $request->session()->get('success'), 'error' => $request->session()->get('error')],
-            'theme' => fn () => $user?->isStaff() ? ['sidebar' => $this->sidebarColor()] : null,
+            'theme' => fn () => ['sidebar' => $this->sidebarColor()],
             'vapidPublicKey' => fn () => \App\Support\Settings::get('vapid_public'),
         ];
     }
 
-    /** Admin sidebar colour; re-checked here so a bad stored value can never reach the page style. */
+    /** Brand bar colour (admin sidebar and app header); re-checked here so a bad stored value can never reach the page style. */
     private function sidebarColor(): string
     {
         $c = (string) \App\Support\Settings::get('sidebar_color', '#0f172a');

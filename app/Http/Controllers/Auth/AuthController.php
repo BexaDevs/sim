@@ -52,7 +52,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/app');
+        return redirect('/app/guide?welcome=1');
     }
 
     public function logout(Request $request): RedirectResponse

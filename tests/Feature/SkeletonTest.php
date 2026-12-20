@@ -30,7 +30,7 @@ class SkeletonTest extends TestCase
     public function test_customer_can_register_and_is_logged_in_without_admin_access(): void
     {
         $this->post('/register', ['name' => 'Ali', 'email' => 'ali@x.com', 'password' => 'secret-123', 'password_confirmation' => 'secret-123'])
-            ->assertRedirect('/app');
+            ->assertRedirect('/app/guide?welcome=1');
         $this->assertAuthenticated();
         $this->get('/admin')->assertForbidden();
     }

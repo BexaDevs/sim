@@ -43,6 +43,18 @@ class AppController
         ]);
     }
 
+    /** Setup guide shown after sign-up: links to open the app on the iPhone and to download the sender app. */
+    public function guide(Request $request): Response
+    {
+        $base = rtrim((string) config('app.url'), '/');
+
+        return Inertia::render('Receiver::Guide', [
+            'iphoneUrl' => $base.'/app',
+            'apkUrl' => Settings::get('apk_url') ?: $base.'/download/simping.apk',
+            'welcome' => $request->boolean('welcome'),
+        ]);
+    }
+
     public function settings(): Response
     {
         return Inertia::render('Receiver::Settings');

@@ -35,6 +35,16 @@ export default function Home({ lines }: { lines: LineDTO[] }) {
                     ))}
                 </div>
             )}
+            <Link
+                href="/app/guide"
+                className="mt-4 flex min-h-12 items-center justify-between rounded-[14px] bg-white px-4 text-[15px]"
+            >
+                <span className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#0f172a] text-[13px] text-white">?</span>
+                    {t("guide.link")}
+                </span>
+                <span className="text-ios-label rtl:rotate-180">›</span>
+            </Link>
         </SetupGate>
     );
 }

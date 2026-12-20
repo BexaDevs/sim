@@ -130,6 +130,9 @@ export default function Settings() {
                 >
                     {t("account.delete_button")}
                 </Button>
+                <a href="/app/guide" className="block text-center text-[15px] text-accent">
+                    {t("guide.link")}
+                </a>
                 <a href="/privacy" className="block text-center text-[15px] text-accent">
                     {t("privacy.link")}
                 </a>
