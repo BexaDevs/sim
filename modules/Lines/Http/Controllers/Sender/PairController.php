@@ -43,6 +43,6 @@ class PairController
 
         $lines = $sync->sync($device, $data['sims']);
 
-        return response()->json(['token' => $token, 'lines' => $lines->map->toDTO()->values()], 201);
+        return response()->json(['token' => $token, 'account' => ['email' => $device->user->email], 'lines' => $lines->map->toDTO()->values()], 201);
     }
 }

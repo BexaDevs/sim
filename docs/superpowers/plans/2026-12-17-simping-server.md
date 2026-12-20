@@ -48,7 +48,7 @@ All JSON. Sender routes authenticate with `Authorization: Bearer <sender token>`
 
 | Method & path | Who | Body | Success | Errors |
 |---|---|---|---|---|
-| `POST /api/sender/pair` | sender (no auth) | `{code, device_name, app_version, sims:[{subscription_id:int, slot_index:int, carrier:string\|null}]}` | 201 `{token, lines:[LineDTO]}` | 422 bad/expired/used code |
+| `POST /api/sender/pair` | sender (no auth) | `{code, device_name, app_version, sims:[{subscription_id:int, slot_index:int, carrier:string\|null}]}` | 201 `{token, account:{email}, lines:[LineDTO]}` | 422 bad/expired/used code |
 | `PUT /api/sender/sims` | sender | `{sims:[…same…]}` | 200 `{lines:[LineDTO]}` | |
 | `GET /api/sender/lines/{line}/keys` | sender | — | 200 `{key_set_version, receivers:[{id, public_key}]}` | 404 not this sender's line |
 | `POST /api/sender/lines/{line}/events` | sender | `{client_event_id:uuid, type:"sms", received_at:ISO8601, key_set_version, envelopes:[{receiver_id, ciphertext}]}` | 201 `{event_id}` (200 if duplicate) | 402 line inactive; 409 `{key_set_version, receivers}`; 422 |
@@ -65,7 +65,7 @@ All JSON. Sender routes authenticate with `Authorization: Bearer <sender token>`
 | `POST /app/api/lines/{line}/invoices` | receiver | `{months:int 1..12}` | 201 InvoiceDTO | 422 no wallet configured |
 | `GET /app/api/invoices/{invoice}` | receiver | — | 200 InvoiceDTO | 403 |
 
-- `LineDTO` = `{id, label, slot_index, carrier, status:"active"|"expired"|"suspended", expires_at, online:bool, last_seen_at, key_set_version}`
+- `LineDTO` = `{id, label, subscription_id, slot_index, carrier, status:"active"|"expired"|"suspended", expires_at, online:bool, last_seen_at, key_set_version}`
 - `EnvelopeDTO` = `{id, event_id, line_id, type, received_at, ciphertext}`
 - Envelope `ciphertext` (added by Plan 2, binding on Plan 3): libsodium `crypto_box_seal` of the UTF-8 JSON `{"v":1,"from":string,"body":string}` to the receiver's X25519 public key, standard base64 with padding. Test vectors: `tests/Fixtures/sealed_box.json`.
 - `InvoiceDTO` = `{id, line_id, months, address, amount:"10.003700", status:"pending"|"paid"|"expired", expires_at, paid_at}`

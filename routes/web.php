@@ -15,3 +15,6 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+
+// Android sender APK (rate limited: it is the largest response the server sends).
+Route::get('/download/simping.apk', \App\Http\Controllers\ApkDownloadController::class)->middleware('throttle:20,1')->name('apk');

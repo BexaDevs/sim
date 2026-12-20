@@ -3,9 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
 use ZipArchive;
@@ -18,13 +16,13 @@ use ZipArchive;
  */
 class PullDeploy extends Command
 {
+    use Concerns\PullsArtifacts;
+
     protected $signature = 'simping:pull-deploy';
 
     protected $description = 'Install the newest GitHub Actions build of main, if it is not installed yet';
 
     private const ARTIFACT = 'simping-build';
-
-    private const BRANCH = 'main';
 
     /** Server-only paths a build may never write. */
     private const PROTECTED = ['.env', 'storage/', 'deploy/'];
@@ -38,7 +36,7 @@ class PullDeploy extends Command
         $root = rtrim(config('simping.deploy_path') ?: base_path(), '/\\');
         $repo = config('simping.deploy_repo');
 
-        $artifact = $this->newestBuild($repo, $token);
+        $artifact = $this->newestArtifact($repo, $token, self::ARTIFACT);
         if (! $artifact) {
             return self::SUCCESS;
         }
@@ -73,25 +71,6 @@ class PullDeploy extends Command
         } finally {
             File::delete($zipPath);
         }
-    }
-
-    /** The newest unexpired build of main, or null. */
-    private function newestBuild(string $repo, string $token): ?array
-    {
-        $response = $this->github($token)->get("https://api.github.com/repos/{$repo}/actions/artifacts", [
-            'name' => self::ARTIFACT,
-            'per_page' => 20,
-        ]);
-        if (! $response->successful()) {
-            $this->log('PULL FAILED listing builds: HTTP '.$response->status());
-
-            return null;
-        }
-
-        return collect($response->json('artifacts', []))
-            ->first(fn (array $a) => ! $a['expired']
-                && ($a['workflow_run']['head_branch'] ?? null) === self::BRANCH
-                && ! empty($a['workflow_run']['head_sha']));
     }
 
     private function install(string $zipPath, string $root): void
@@ -129,18 +108,5 @@ class PullDeploy extends Command
         if ($unsafe) {
             throw new RuntimeException("The build contains a forbidden path: {$name}");
         }
-    }
-
-    private function github(string $token): PendingRequest
-    {
-        return Http::withToken($token)
-            ->accept('application/vnd.github+json')
-            ->withHeaders(['X-GitHub-Api-Version' => '2022-11-28']);
-    }
-
-    private function log(string $line): void
-    {
-        File::ensureDirectoryExists(storage_path('logs'));
-        File::append(storage_path('logs/deploy.log'), '['.now()->toDateTimeString()."] {$line}\n");
     }
 }

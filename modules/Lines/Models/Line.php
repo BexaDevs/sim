@@ -90,6 +90,7 @@ class Line extends Model
         return [
             'id' => $this->id,
             'label' => $this->label,
+            'subscription_id' => $this->subscription_id,
             'slot_index' => $this->slot_index,
             'carrier' => $this->carrier,
             'status' => $this->status(),

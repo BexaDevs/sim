@@ -51,6 +51,13 @@ class PairingTest extends TestCase
         $this->assertNotSame($res->json('token'), SenderDevice::first()->token_hash);
     }
 
+    public function test_pair_returns_account_email(): void
+    {
+        $user = User::factory()->create(['email' => 'owner@example.com']);
+
+        $this->pair($this->codeFor($user))->assertCreated()->assertJsonPath('account.email', 'owner@example.com');
+    }
+
     public function test_pair_rejects_used_or_expired_code(): void
     {
         $user = User::factory()->create();
@@ -107,6 +114,6 @@ class PairingTest extends TestCase
 
         $lines = $this->actingAs($bob)->getJson('/app/api/lines')->assertOk()->json('lines');
         $this->assertCount(1, $lines);
-        $this->assertSame(['id', 'label', 'slot_index', 'carrier', 'status', 'expires_at', 'online', 'last_seen_at', 'key_set_version'], array_keys($lines[0]));
+        $this->assertSame(['id', 'label', 'subscription_id', 'slot_index', 'carrier', 'status', 'expires_at', 'online', 'last_seen_at', 'key_set_version'], array_keys($lines[0]));
     }
 }

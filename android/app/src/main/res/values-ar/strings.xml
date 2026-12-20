@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_relay">تحويل الرسائل</string>
+    <string name="channel_alerts">تنبيهات</string>
+    <string name="relay_title">SimPing يحوّل الرسائل</string>
+    <string name="relay_text">SimPing: رسائل هذا الجوال تُحوَّل إلى حساب %1$s</string>
+    <string name="uploading">جارٍ إرسال الرسائل…</string>
+    <string name="unpaired_title">SimPing لم يعد مربوطاً</string>
+    <string name="unpaired_text">تم إلغاء ربط هذا الجوال بالحساب. افتح SimPing لربطه من جديد.</string>
+    <string name="pair_title">ربط هذا الجوال</string>
+    <string name="pair_explain">على الجهاز اللي بتستقبل عليه الرسائل افتح SimPing ← «إضافة جوال»، وبعدين امسح رمز QR اللي بيطلع أو اكتب الكود.</string>
+    <string name="pair_scan">مسح رمز QR</string>
+    <string name="pair_scan_prompt">وجّه الكاميرا على رمز QR بصفحة «إضافة جوال»</string>
+    <string name="pair_or_type">أو اكتب الكود:</string>
+    <string name="pair_code">كود الربط</string>
+    <string name="pair_link">ربط</string>
+    <string name="pair_bad_code">الكود مش صحيح. هو 8 أحرف وأرقام.</string>
+    <string name="pair_foreign_qr">رمز QR هذا مش من سيرفر SimPing، وتم رفضه.</string>
+    <string name="pair_rejected">الكود غلط أو مستخدم أو منتهي. أظهر كود جديد وجرّب مرة ثانية.</string>
+    <string name="error_network">ما في اتصال بالسيرفر. تأكد من الإنترنت وجرّب مرة ثانية.</string>
+    <string name="pair_confirm_title">تحويل رسائل هذا الجوال؟</string>
+    <string name="pair_confirm_text">كل رسالة بتوصل على شرائح هذا الجوال رح تتحوّل مشفّرة إلى حساب %1$s. كمّل بس إذا هذا حسابك.</string>
+    <string name="pair_confirm_yes">نعم، حوّل</string>
+    <string name="cancel">إلغاء</string>
+    <string name="status_forwarding_to">رسائل هذا الجوال تُحوَّل إلى %1$s</string>
+    <string name="update_available">في نسخة جديدة (%1$s)</string>
+    <string name="update_download">تنزيل التحديث</string>
+    <string name="status_lines">الخطوط</string>
+    <string name="status_no_lines">لسا ما انلقت شريحة. اسمح بقراءة الشرائح تحت.</string>
+    <string name="line_active">فعّال</string>
+    <string name="line_inactive">غير فعّال: جدّد الاشتراك من صفحة المستقبِل</string>
+    <string name="status_last_sent">آخر رسالة انبعتت %1$s</string>
+    <string name="status_nothing_sent">لسا ما انبعتت أي رسالة</string>
+    <string name="setup_title">تأكد إنه يضل شغّال</string>
+    <string name="setup_sms">استقبال الرسائل</string>
+    <string name="setup_phone">قراءة الشرائح</string>
+    <string name="setup_notifications">عرض الإشعارات</string>
+    <string name="setup_battery">غير مقيّد بتوفير البطارية</string>
+    <string name="setup_fix">سماح</string>
+    <string name="setup_autostart_explain">جوالك ممكن يسكّر التطبيقات بالخلفية. اسمح لـ SimPing بالتشغيل التلقائي والعمل بالخلفية.</string>
+    <string name="setup_autostart">فتح إعدادات التشغيل التلقائي</string>
+    <string name="unpair">إلغاء ربط هذا الجوال</string>
+    <string name="unpair_confirm">هذا الجوال رح يوقف تحويل الرسائل، والرسائل اللي بانتظار الإرسال رح تنمسح.</string>
+</resources>
