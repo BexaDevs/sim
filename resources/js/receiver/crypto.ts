@@ -16,8 +16,8 @@ export async function generateKeyPair(): Promise<KeyPair> {
 
 /** Opens a sealed envelope; null when it is not for these keys or not a v1 message. */
 export async function openEnvelope(ciphertextB64: string, keys: KeyPair): Promise<Message | null> {
-    await sodium.ready;
     try {
+        await sodium.ready;
         const plain = sodium.crypto_box_seal_open(
             sodium.from_base64(ciphertextB64, B64()),
             sodium.from_base64(keys.publicKey, B64()),

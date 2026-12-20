@@ -10,12 +10,16 @@ export type NotifyDeps = {
     getLine(id: number): Promise<LineDTO | null>;
     putEnvelopes(list: EnvelopeDTO[]): Promise<void>;
     fetchEnvelope(id: number, lineId: number): Promise<EnvelopeDTO | null>;
+    /** Decrypts an envelope; injectable for tests. Defaults to openEnvelope. */
+    open?: typeof openEnvelope;
 };
 
 export type ShownNotification = { title: string; options: NotificationOptions };
 
 const NEW_MESSAGE = { ar: 'رسالة جديدة', en: 'New message' };
 const MAX_BODY = 120;
+// Safari gives a push handler little time: past this we show "New message" rather than nothing.
+const OPEN_TIMEOUT_MS = 5_000;
 
 type SmsPayload = { v: 1; kind: 'sms'; envelope_id: number; line_id: number; c?: string; fetch?: boolean };
 type AlertPayload = { v: 1; kind: 'alert'; line_id: number | null; code: string; text: Partial<Record<'ar' | 'en', string>> };
@@ -38,6 +42,19 @@ function isAlert(p: unknown): p is AlertPayload {
     return !!o && o.kind === 'alert' && typeof o.text === 'object' && o.text !== null;
 }
 
+/** Never throws and never hangs: a push that shows no notification makes Safari revoke the subscription. */
+async function safeOpen(open: typeof openEnvelope, ciphertext: string, keys: StoredDevice['keys']) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), OPEN_TIMEOUT_MS);
+    });
+    try {
+        return await Promise.race([open(ciphertext, keys).catch(() => null), timeout]);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 export async function notificationFor(payload: unknown, deps: NotifyDeps): Promise<ShownNotification> {
     if (isAlert(payload)) {
         const body = payload.text[deps.locale] ?? payload.text.en ?? payload.text.ar ?? '';
@@ -58,7 +75,7 @@ export async function notificationFor(payload: unknown, deps: NotifyDeps): Promi
     } catch {
         envelope = null;
     }
-    const message = envelope && deps.device ? await openEnvelope(envelope.ciphertext, deps.device.keys) : null;
+    const message = envelope && deps.device ? await safeOpen(deps.open ?? openEnvelope, envelope.ciphertext, deps.device.keys) : null;
     if (!message) {
         return generic(deps.locale, url, tag);
     }

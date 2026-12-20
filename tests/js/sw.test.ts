@@ -20,6 +20,30 @@ function deps(over: Partial<NotifyDeps> = {}): NotifyDeps {
 }
 
 describe('sms', () => {
+    test('a decryption crash still shows a generic notification (Safari drops pushes that show none)', async () => {
+        const n = await notificationFor(
+            { v: 1, kind: 'sms', envelope_id: 11, line_id: 5, c: box('turkish') },
+            deps({ open: async () => { throw new Error('wasm unavailable'); } }),
+        );
+
+        expect(n.title).toBe('SimPing');
+        expect(n.options.body).toBe('رسالة جديدة');
+        expect(n.options.tag).toBe('env-11');
+    });
+
+    test('a decryption that never finishes falls back after the time limit', async () => {
+        vi.useFakeTimers();
+        const pending = notificationFor(
+            { v: 1, kind: 'sms', envelope_id: 13, line_id: 5, c: box('turkish') },
+            deps({ open: () => new Promise(() => {}) }),
+        );
+        await vi.advanceTimersByTimeAsync(10_000);
+        const n = await pending;
+        vi.useRealTimers();
+
+        expect(n.options.body).toBe('رسالة جديدة');
+    });
+
     test('code goes in the title, sender and body in the text; the ciphertext is stored', async () => {
         const d = deps();
         const n = await notificationFor({ v: 1, kind: 'sms', envelope_id: 11, line_id: 5, c: box('turkish') }, d);

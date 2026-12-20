@@ -24,6 +24,8 @@ self.addEventListener('push', (event) => {
                 payload = null;
             }
             const [device, locale] = await Promise.all([getDevice().catch(() => null), getLocale().catch(() => 'ar' as const)]);
+            // Every push must end in a notification, whatever fails below: Safari revokes push for silent ones.
+            const fallback = { title: 'SimPing', options: { body: locale === 'en' ? 'New message' : 'رسالة جديدة', data: { url: '/app' } } as NotificationOptions };
             const { title, options } = await notificationFor(payload, {
                 device,
                 locale,
@@ -39,7 +41,7 @@ self.addEventListener('push', (event) => {
                     const body = (await res.json()) as { envelopes?: EnvelopeDTO[] };
                     return body.envelopes?.find((e) => e.id === id) ?? null;
                 },
-            });
+            }).catch(() => fallback);
             await self.registration.showNotification(title, { icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', ...options });
         })(),
     );

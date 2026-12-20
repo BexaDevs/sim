@@ -197,5 +197,15 @@
     "pay.err.usdt_not_configured": "الدفع بـ USDT غير متاح حالياً. استخدم كود تفعيل أو تواصل مع الدعم.",
     "pay.err.try_again": "ما قدرنا ننشئ الفاتورة، حاول بعد دقيقة.",
     "pay.err.not_your_line": "هذا الخط مش إلك.",
-    "pay.err.invalid_or_used": "الكود غير صالح أو مستخدم من قبل."
+    "pay.err.invalid_or_used": "الكود غير صالح أو مستخدم من قبل.",
+    "lines.deliveries": "آخر الإشعارات",
+    "lines.deliveries_hint": "حالة إرسال إشعار كل رسالة لأجهزة الاستقبال. محتوى الرسائل مشفّر ولا يظهر هنا.",
+    "lines.receiver": "جهاز الاستقبال",
+    "lines.push_status": "الإشعار",
+    "lines.push_error": "الخطأ",
+    "lines.opened": "فُتحت",
+    "push.pending": "بالانتظار",
+    "push.sent": "أُرسل",
+    "push.failed": "فشل",
+    "push.skipped": "لا اشتراك إشعارات"
 }

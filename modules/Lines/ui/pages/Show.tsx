@@ -7,9 +7,10 @@ import type { AdminLine } from '../components/types';
 
 type Sender = { id: number; name: string; app_version: string | null; revoked: boolean; battery: number | null; charging: boolean | null; network: string | null; sms_permission: boolean | null };
 type Receiver = { id: number; name: string; push: boolean; last_seen_at: string | null };
+type Delivery = { id: number; receiver: string | null; status: string; attempts: number; error: string | null; created_at: string | null; pushed_at: string | null; delivered_at: string | null };
 type Extension = { id: number; months: number | null; days: number | null; source: string; reference: string | null; note: string | null; admin: string | null; expires_after: string; created_at: string | null };
 
-export default function Show({ line, sender, receivers, extensions }: { line: AdminLine; sender: Sender | null; receivers: Receiver[]; extensions: Extension[] }) {
+export default function Show({ line, sender, receivers, deliveries = [], extensions }: { line: AdminLine; sender: Sender | null; receivers: Receiver[]; deliveries?: Delivery[]; extensions: Extension[] }) {
     const { t, date } = useT();
     const can = useCan();
     const manage = can('lines.manage');
@@ -127,6 +128,24 @@ export default function Show({ line, sender, receivers, extensions }: { line: Ad
                         </Button>
                     </form>
                 )}
+            </Card>
+
+            <Card title={t('lines.deliveries')}>
+                <p className="mb-3 text-sm text-slate-500">{t('lines.deliveries_hint')}</p>
+                <Table head={[t('lines.when'), t('lines.receiver'), t('lines.push_status'), t('lines.push_error')]} empty={deliveries.length === 0 && t('admin.empty')}>
+                    {deliveries.map((d) => (
+                        <tr key={d.id}>
+                            <td className="px-3 py-2">{date(d.created_at, true)}</td>
+                            <td className="px-3 py-2">{d.receiver ?? '—'}</td>
+                            <td className="px-3 py-2">
+                                <Badge tone={d.status === 'sent' ? 'green' : d.status === 'failed' ? 'red' : 'slate'}>{t(`push.${d.status}`)}</Badge>
+                                {d.attempts > 1 && <span className="ms-2 text-xs text-slate-500">×{d.attempts}</span>}
+                                {d.delivered_at && <span className="ms-2 text-xs text-green-700">{t('lines.opened')}</span>}
+                            </td>
+                            <td className="px-3 py-2 font-mono text-xs text-slate-600" dir="ltr">{d.error ?? ''}</td>
+                        </tr>
+                    ))}
+                </Table>
             </Card>
 
             <Card title={t('lines.extensions')}>

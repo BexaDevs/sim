@@ -144,6 +144,22 @@ class AdminPagesTest extends TestCase
         $this->assertGreaterThanOrEqual(8 * 3, $crawled);
     }
 
+    public function test_line_page_lists_recent_push_deliveries_without_content(): void
+    {
+        $customer = User::factory()->create();
+        $line = $this->makeLine($customer);
+        $device = $this->makeReceiver($customer);
+        $event = LineEvent::query()->create(['line_id' => $line->id, 'client_event_id' => (string) \Illuminate\Support\Str::uuid(), 'type' => 'sms', 'received_at' => now()]);
+        EventEnvelope::query()->create(['line_event_id' => $event->id, 'receiver_device_id' => $device->id, 'ciphertext' => 'SECRETBOX', 'push_status' => 'failed', 'push_attempts' => 2, 'push_error' => 'BadJwtToken']);
+
+        $res = $this->actingAs($this->superAdmin())->get("/admin/lines/{$line->id}")->assertOk();
+        $d = $res->viewData('page')['props']['deliveries'];
+
+        $this->assertCount(1, $d);
+        $this->assertSame(['failed', 2, 'BadJwtToken', $device->name], [$d[0]['status'], $d[0]['attempts'], $d[0]['error'], $d[0]['receiver']]);
+        $this->assertStringNotContainsString('SECRETBOX', $res->getContent());
+    }
+
     public function test_dashboard_shows_counts_and_latency(): void
     {
         $customer = User::factory()->create();

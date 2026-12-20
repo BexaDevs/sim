@@ -11,6 +11,8 @@ use Modules\Billing\Models\LineExtension;
 use Modules\Billing\Services\Extender;
 use Modules\Lines\Models\Line;
 use Modules\Lines\Models\SenderDevice;
+use Modules\Relay\Models\EventEnvelope;
+use Modules\Relay\Models\LineEvent;
 use Modules\Relay\Models\ReceiverDevice;
 use Modules\Relay\Services\ReceiverAttachment;
 
@@ -58,6 +60,16 @@ class LineController
             'receivers' => $line->activeReceivers()->map(fn (ReceiverDevice $d) => [
                 'id' => $d->id, 'name' => $d->name, 'push' => $d->push_endpoint !== null, 'last_seen_at' => $d->last_seen_at?->toIso8601String(),
             ])->values(),
+            // Push delivery diagnostics only: status per envelope, never the ciphertext.
+            'deliveries' => EventEnvelope::query()->with('receiver:id,name')
+                ->whereIn('line_event_id', LineEvent::query()->select('id')->where('line_id', $line->id))
+                ->orderByDesc('id')->limit(10)
+                ->get(['id', 'receiver_device_id', 'push_status', 'push_attempts', 'push_error', 'created_at', 'pushed_at', 'delivered_at'])
+                ->map(fn (EventEnvelope $e) => [
+                    'id' => $e->id, 'receiver' => $e->receiver?->name, 'status' => $e->push_status, 'attempts' => $e->push_attempts,
+                    'error' => $e->push_error, 'created_at' => $e->created_at?->toIso8601String(),
+                    'pushed_at' => $e->pushed_at?->toIso8601String(), 'delivered_at' => $e->delivered_at?->toIso8601String(),
+                ]),
             'extensions' => LineExtension::query()->with('admin:id,name')->where('line_id', $line->id)->orderByDesc('id')->limit(50)->get()
                 ->map(fn (LineExtension $e) => [
                     'id' => $e->id, 'months' => $e->months, 'days' => $e->days, 'source' => $e->source, 'reference' => $e->reference, 'note' => $e->note,

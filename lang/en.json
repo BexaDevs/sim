@@ -197,5 +197,15 @@
     "pay.err.usdt_not_configured": "USDT payment isn’t available right now. Use a voucher code or contact support.",
     "pay.err.try_again": "Couldn’t create the invoice, try again in a minute.",
     "pay.err.not_your_line": "This line isn’t yours.",
-    "pay.err.invalid_or_used": "The code is invalid or already used."
+    "pay.err.invalid_or_used": "The code is invalid or already used.",
+    "lines.deliveries": "Recent notifications",
+    "lines.deliveries_hint": "Push status of each message per receiver. Message content is encrypted and never shown here.",
+    "lines.receiver": "Receiver",
+    "lines.push_status": "Notification",
+    "lines.push_error": "Error",
+    "lines.opened": "opened",
+    "push.pending": "Pending",
+    "push.sent": "Sent",
+    "push.failed": "Failed",
+    "push.skipped": "No push subscription"
 }
