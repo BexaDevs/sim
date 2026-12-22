@@ -8,6 +8,8 @@ import com.bexaplus.simping.api.UnauthorizedException
 import com.bexaplus.simping.api.UploadResult
 import com.bexaplus.simping.crypto.MessageCodec
 import com.bexaplus.simping.crypto.Vault
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.util.UUID
 
@@ -38,7 +40,12 @@ class Relay(
 
     private enum class Outcome { SENT, KEEP, DROP, UNPAIRED }
 
-    suspend fun drain(): DrainResult {
+    private val draining = Mutex()
+
+    /** One at a time: the SMS receiver, the alarm and the worker may all ask at once. */
+    suspend fun drain(): DrainResult = draining.withLock { drainQueue() }
+
+    private suspend fun drainQueue(): DrainResult {
         var sent = 0
         var kept = 0
         var dropped = 0

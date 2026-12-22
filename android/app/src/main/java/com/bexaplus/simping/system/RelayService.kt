@@ -26,7 +26,7 @@ class RelayService : Service() {
         } else {
             startForeground(Notifications.RELAY_ID, notification)
         }
-        Work.schedule(this)
+        KeepAlive.arm(this)
         return START_STICKY
     }
 

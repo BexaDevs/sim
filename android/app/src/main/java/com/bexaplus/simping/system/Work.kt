@@ -15,7 +15,6 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.bexaplus.simping.api.UnauthorizedException
 import java.util.concurrent.TimeUnit
 
 object Work {
@@ -34,10 +33,12 @@ object Work {
         )
     }
 
+    /** Pairing, reboot, app opened. Never call this from the service or a heartbeat: they would trigger each other. */
     fun schedule(context: Context) {
+        KeepAlive.arm(context)
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             "heartbeat",
-            ExistingPeriodicWorkPolicy.UPDATE,
+            ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<HeartbeatWorker>(15, TimeUnit.MINUTES).setConstraints(online).build(),
         )
         WorkManager.getInstance(context).enqueueUniqueWork(
@@ -50,15 +51,7 @@ object Work {
 
 class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val graph = Graph.get(applicationContext)
-        if (!graph.session.isPaired) return Result.success()
-        val r = graph.relay.drain()
-        if (r.unpaired) {
-            graph.unpair()
-            Notifications.unpaired(applicationContext)
-            return Result.success()
-        }
-        if (r.sent > 0) graph.session.lastUploadAt = System.currentTimeMillis()
+        val r = Graph.get(applicationContext).flush() ?: return Result.success()
         return if (r.kept > 0 && runAttemptCount < 30) Result.retry() else Result.success()
     }
 
@@ -74,27 +67,8 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
 class HeartbeatWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val graph = Graph.get(applicationContext)
-        if (!graph.session.isPaired) return Result.success()
-        return try {
-            val sims = DeviceState.sims(applicationContext)
-            val signature = sims.sortedBy { it.subscriptionId }.joinToString(";") { "${it.subscriptionId}:${it.slotIndex}" }
-            if (sims.isNotEmpty() && signature != graph.session.simsSignature) {
-                graph.lines.update(graph.api.syncSims(sims))
-                graph.session.simsSignature = signature
-            }
-            val r = graph.api.heartbeat(HeartbeatBody.from(DeviceState.read(applicationContext)))
-            graph.lines.update(r.lines)
-            graph.session.latestAppVersion = r.latestAppVersion
-            graph.session.apkUrl = r.apkUrl
-            RelayService.start(applicationContext) // revive the service if the system killed it
-            Result.success()
-        } catch (e: UnauthorizedException) {
-            graph.unpair()
-            Notifications.unpaired(applicationContext)
-            Result.success()
-        } catch (e: Exception) {
-            Result.retry()
-        }
+        val ok = Graph.get(applicationContext).beat()
+        // Backoff grows to hours, so give up early: the next alarm or period tries again.
+        return if (!ok && runAttemptCount < 3) Result.retry() else Result.success()
     }
 }

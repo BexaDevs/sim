@@ -8,6 +8,9 @@ import com.bexaplus.simping.api.SimInfo
 import com.bexaplus.simping.api.UnauthorizedException
 import com.bexaplus.simping.api.UploadResult
 import com.bexaplus.simping.crypto.Vault
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,6 +34,7 @@ class RelayTest {
         var syncedLines: List<LineDto> = emptyList()
         var syncCalls = 0
         var keysUnauthorized = false
+        var uploadDelayMs = 0L
 
         override suspend fun keys(lineId: Long): KeySet {
             if (keysUnauthorized) throw UnauthorizedException()
@@ -43,6 +47,7 @@ class RelayTest {
         }
 
         override suspend fun upload(lineId: Long, clientEventId: String, receivedAt: String, keySetVersion: String, envelopes: List<Pair<Long, String>>): UploadResult {
+            delay(uploadDelayMs)
             uploads += Upload(lineId, clientEventId, keySetVersion, envelopes.map { it.first })
             envelopes.forEach { (id, c) -> assertEquals("sealed-for-pk$id", c) }
             return results.removeFirstOrNull() ?: UploadResult.Stored
@@ -272,5 +277,18 @@ class RelayTest {
 
         assertEquals(1, relay.drain().kept)
         assertTrue(api.uploads.isEmpty())
+    }
+
+    @Test
+    fun simultaneous_drains_send_each_message_once() = runTest {
+        lines.update(listOf(line(7, 3)))
+        api.keySets[7] = ks("ks1", 11)
+        api.uploadDelayMs = 100
+        relay.enqueue(Sms(3, "Garanti", "482913", now))
+
+        val results = listOf(async { relay.drain() }, async { relay.drain() }).awaitAll()
+
+        assertEquals(1, api.uploads.size)
+        assertEquals(1, results.sumOf { it.sent })
     }
 }

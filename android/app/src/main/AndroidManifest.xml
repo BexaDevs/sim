@@ -55,6 +55,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- Our own alarm only. -->
+        <receiver
+            android:name=".system.KeepAliveReceiver"
+            android:exported="false" />
+
         <service
             android:name=".system.RelayService"
             android:exported="false"

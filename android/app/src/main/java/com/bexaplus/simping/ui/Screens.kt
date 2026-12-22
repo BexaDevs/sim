@@ -179,7 +179,7 @@ private fun StatusScreen(graph: Graph, onUnpaired: () -> Unit) {
     LaunchedEffect(Unit) {
         // Re-check permissions and status whenever the user comes back from Settings.
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            if (!graph.session.isPaired) onUnpaired() else RelayService.start(context)
+            if (!graph.session.isPaired) onUnpaired() else { Work.schedule(context); RelayService.start(context) }
             tick++
         }
     }

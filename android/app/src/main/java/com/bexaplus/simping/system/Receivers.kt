@@ -7,14 +7,13 @@ import android.provider.Telephony
 import android.telephony.SubscriptionManager
 import com.bexaplus.simping.relay.SmsAssembler
 import com.bexaplus.simping.relay.SmsPart
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Incoming SMS. Declared with android.permission.BROADCAST_SMS, so only the system's
  * telephony stack can deliver to it: another app cannot inject fake messages.
- * The message is encrypted into the queue at once, then the upload worker sends it.
+ * The message is encrypted into the queue at once, then sent; the upload worker retries if that fails.
  */
 class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -29,10 +28,13 @@ class SmsReceiver : BroadcastReceiver() {
         }
         if (parts.isEmpty()) return
         val pending = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
+        graph.scope.launch {
             try {
                 SmsAssembler.assemble(parts).forEach { graph.relay.enqueue(it) }
-                Work.upload(context)
+                Work.upload(context) // the safety net if sending right here does not finish
+                // Send now: an SMS briefly lifts Doze's network block, while a job may be postponed.
+                val job = graph.scope.launch { runCatching { graph.flush() } }
+                withTimeoutOrNull(8_000) { job.join() }
             } finally {
                 pending.finish()
             }
