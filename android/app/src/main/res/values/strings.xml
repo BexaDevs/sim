@@ -29,7 +29,7 @@
     <string name="status_lines">Lines</string>
     <string name="status_no_lines">No SIM found yet. Allow phone access below.</string>
     <string name="line_active">Active</string>
-    <string name="line_inactive">Inactive: renew from the receiver page</string>
+    <string name="line_inactive">Inactive: contact the administrator</string>
     <string name="status_last_sent">Last message sent %1$s</string>
     <string name="status_nothing_sent">No message sent yet</string>
     <string name="setup_title">Make sure it keeps working</string>

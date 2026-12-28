@@ -19,6 +19,9 @@ class PostDeploy extends Command
 
     protected $description = 'Finish an FTP deploy (migrations, roles, first admin, VAPID, caches) when deploy/pending exists';
 
+    /** Code the app no longer ships (left in place it would still be loaded as a module). */
+    private const RETIRED = ['modules/Billing', 'modules/Receiver/ui/pages/Pay.tsx'];
+
     public function handle(): int
     {
         $marker = base_path('deploy/pending');
@@ -36,6 +39,10 @@ class PostDeploy extends Command
             // and optimize:clear clears that cache.
             $this->step('migrate', ['--force' => true]);
             $this->step('optimize:clear');
+            // Builds are unpacked over the old files, so folders removed from the repo must be deleted here.
+            foreach (self::RETIRED as $path) {
+                File::isDirectory(base_path($path)) ? File::deleteDirectory(base_path($path)) : File::delete(base_path($path));
+            }
             $this->step('db:seed', ['--class' => RolesSeeder::class, '--force' => true]);
             $this->createFirstAdmin();
             if (! Settings::get('vapid_public')) {

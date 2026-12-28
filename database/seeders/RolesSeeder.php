@@ -19,6 +19,9 @@ class RolesSeeder extends Seeder
             Permission::findOrCreate($name, 'web');
         }
 
+        // Permissions of the removed payment module.
+        Permission::query()->where('name', 'like', 'billing.%')->get()->each->delete();
+
         Role::findOrCreate('super-admin', 'web');
         // A plain admin gets every view permission; manage permissions are granted per person by a super-admin.
         $admin = Role::findOrCreate('admin', 'web');

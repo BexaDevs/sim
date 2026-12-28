@@ -3,7 +3,7 @@ import { useT } from "../../../../resources/js/lib/i18n";
 import type { LineDTO } from "../../../../resources/js/receiver/types";
 
 export function lineName(line: LineDTO): string {
-    return line.label || line.carrier || `SIM ${line.slot_index + 1}`;
+    return line.label || line.carrier || `SIM ${(line.slot_index ?? 0) + 1}`;
 }
 
 export function daysLeft(line: LineDTO): number | null {
@@ -50,7 +50,7 @@ export default function LineCard({ line }: { line: LineDTO }) {
                         : line.expires_at
                           ? t("app.expires", { date: date(line.expires_at) })
                           : t("app.no_expiry")}
-                    {!line.online && <span> · {t("app.phone_offline")}</span>}
+                    {!line.linked ? <span> · {t("app.not_linked")}</span> : !line.online && <span> · {t("app.phone_offline")}</span>}
                 </div>
             </div>
             <span className="text-xl text-neutral-300 rtl:rotate-180">›</span>

@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Modules\Relay\Contracts\PushGateway;
 use Modules\Relay\Models\EventEnvelope;
+use Modules\Relay\Services\PushPayload;
 use Modules\Relay\Services\WebPushFactory;
 use Tests\Support\FakeWebPush;
 use Tests\Support\MakesLines;
@@ -115,6 +116,61 @@ class WebPushGatewayTest extends TestCase
         $this->artisan('simping:retry-pushes')->assertSuccessful();
         $this->assertSame('failed', $env->fresh()->push_status);
         $this->assertCount(2, $this->webPush->sent);
+    }
+
+    private function confirmShown(EventEnvelope $env, ?string $receipt = null)
+    {
+        return $this->postJson("/api/push/shown/{$env->id}", ['receipt' => $receipt ?? PushPayload::receipt($env->id)]);
+    }
+
+    public function test_push_never_confirmed_by_the_phone_is_sent_again_twice_at_most(): void
+    {
+        [$line, $token, [$a]] = $this->lineWithReceivers(1);
+        $this->upload($line, $token, [$a]);
+        $first = EventEnvelope::first();
+        $this->assertSame(PushPayload::receipt($first->id), json_decode($this->webPush->sent[0]['payload'], true)['r']);
+        $this->confirmShown($first)->assertNoContent();
+        $this->assertNotNull($first->fresh()->shown_at);
+
+        $this->upload($line, $token, [$a]);
+        $lost = EventEnvelope::latest('id')->first();
+        $this->artisan('simping:retry-pushes');
+        $this->assertCount(2, $this->webPush->sent, 'the phone gets 2 minutes to confirm');
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->travel(3)->minutes();
+            $this->artisan('simping:retry-pushes');
+        }
+        $this->assertSame(3, $lost->fresh()->push_attempts);
+        $this->assertCount(4, $this->webPush->sent);
+        $this->assertSame(32, strlen($this->webPush->sent[3]['options']['topic']));
+        $this->assertSame(1, $first->fresh()->push_attempts, 'a confirmed one is never repeated');
+    }
+
+    public function test_no_repeat_for_read_messages_or_devices_that_never_confirm(): void
+    {
+        [$line, $token, [$a]] = $this->lineWithReceivers(1);
+        $this->upload($line, $token, [$a]);
+        $this->travel(3)->minutes();
+        $this->artisan('simping:retry-pushes');
+        $this->assertCount(1, $this->webPush->sent);
+
+        $a->forceFill(['last_shown_at' => now()])->save();
+        EventEnvelope::query()->update(['delivered_at' => now()]);
+        $this->artisan('simping:retry-pushes');
+        $this->assertCount(1, $this->webPush->sent);
+    }
+
+    public function test_shown_report_needs_the_receipt_of_that_envelope(): void
+    {
+        [$line, $token, [$a]] = $this->lineWithReceivers(1);
+        $this->upload($line, $token, [$a]);
+        $env = EventEnvelope::first();
+
+        $this->confirmShown($env, 'wrong')->assertForbidden();
+        $this->confirmShown($env, PushPayload::receipt($env->id + 1))->assertForbidden();
+        $this->postJson("/api/push/shown/{$env->id}", ['receipt' => ['x']])->assertForbidden();
+        $this->assertNull($env->fresh()->shown_at);
     }
 
     public function test_alert_payload_reaches_every_receiver_of_the_line(): void

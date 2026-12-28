@@ -16,7 +16,7 @@ class PagesTest extends TestCase
 
     public function test_guests_are_sent_to_login(): void
     {
-        foreach (['/app', '/app/lines/1', '/app/pair', '/app/lines/1/pay', '/app/settings'] as $url) {
+        foreach (['/app', '/app/lines/1', '/app/pair', '/app/settings'] as $url) {
             $this->get($url)->assertRedirect('/login');
         }
     }
@@ -33,20 +33,17 @@ class PagesTest extends TestCase
             ->where('lines.0.id', $mine->id));
     }
 
-    public function test_line_and_pay_pages_show_own_line_and_404_for_others(): void
+    public function test_line_page_shows_own_line_and_404_for_others(): void
     {
         $me = User::factory()->create();
         $mine = $this->makeLine($me);
         $theirs = $this->makeLine(User::factory()->create());
-        Settings::set('price_micro_per_month', 5_000_000);
 
         $this->actingAs($me)->get("/app/lines/{$mine->id}")->assertOk()->assertInertia(fn (Assert $p) => $p
             ->component('Receiver::Line', false)->where('line.id', $mine->id));
-        $this->actingAs($me)->get("/app/lines/{$mine->id}/pay")->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->component('Receiver::Pay', false)->where('line.id', $mine->id)->where('price_micro_per_month', 5_000_000));
 
         $this->actingAs($me)->get("/app/lines/{$theirs->id}")->assertNotFound();
-        $this->actingAs($me)->get("/app/lines/{$theirs->id}/pay")->assertNotFound();
+        $this->actingAs($me)->get("/app/lines/{$mine->id}/pay")->assertNotFound(); // payment is gone
     }
 
     public function test_pair_and_settings_pages(): void

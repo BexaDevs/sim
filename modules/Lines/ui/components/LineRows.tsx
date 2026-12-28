@@ -17,6 +17,11 @@ export function LineRows({ lines, showUser = true }: { lines: AdminLine[]; showU
                         <Link href={`/admin/lines/${l.id}`} className="font-medium underline">
                             {l.label}
                         </Link>
+                        {l.phone_number && l.phone_number !== l.label && (
+                            <span className="ms-2 text-slate-500" dir="ltr">
+                                {l.phone_number}
+                            </span>
+                        )}
                         {l.carrier && <span className="ms-2 text-slate-500">{l.carrier}</span>}
                         {l.detached && (
                             <span className="ms-2">
@@ -38,7 +43,7 @@ export function LineRows({ lines, showUser = true }: { lines: AdminLine[]; showU
                     </td>
                     <td className="px-3 py-2">{date(l.expires_at)}</td>
                     <td className="px-3 py-2">
-                        <Badge tone={l.online ? 'green' : 'red'}>{l.online ? t('lines.online') : t('lines.offline')}</Badge>
+                        <Badge tone={!l.linked ? 'amber' : l.online ? 'green' : 'red'}>{!l.linked ? t('lines.not_linked') : l.online ? t('lines.online') : t('lines.offline')}</Badge>
                         <span className="ms-2 text-slate-500">{l.sender_name}</span>
                     </td>
                     <td className="px-3 py-2">{date(l.last_seen_at, true)}</td>

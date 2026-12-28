@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Lines\Services\LineReservation;
 
 /** Login, customer registration and logout. Staff land on /admin, customers on /app. */
 class AuthController extends Controller
@@ -22,9 +23,13 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'string', 'max:190'],
+            'password' => ['required', 'string', 'max:200'],
         ]);
+        // Accounts the admin made with a number only sign in with that number.
+        if (! str_contains($credentials['email'], '@')) {
+            $credentials['email'] = User::phoneLogin(LineReservation::normalizePhone($credentials['email']));
+        }
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
@@ -44,7 +49,7 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:190', 'unique:users,email', User::notPhoneLogin()],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 

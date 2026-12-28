@@ -16,8 +16,8 @@ export default function Login() {
             <Head title={t('auth.login')} />
             <Card title={t('auth.login')}>
                 <form onSubmit={submit} className="space-y-4">
-                    <Field label={t('auth.email')} error={form.errors.email}>
-                        <Input type="email" autoComplete="username" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} required />
+                    <Field label={t('auth.email_or_phone')} error={form.errors.email}>
+                        <Input type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" dir="ltr" autoComplete="username" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} required />
                     </Field>
                     <Field label={t('auth.password')} error={form.errors.password}>
                         <Input type="password" autoComplete="current-password" value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} required />

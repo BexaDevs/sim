@@ -13,7 +13,7 @@ class ReceiverDevice extends Model
 
     protected function casts(): array
     {
-        return ['push_failed_at' => 'datetime', 'last_seen_at' => 'datetime', 'revoked_at' => 'datetime'];
+        return ['push_failed_at' => 'datetime', 'last_seen_at' => 'datetime', 'revoked_at' => 'datetime', 'last_shown_at' => 'datetime'];
     }
 
     public function lines(): BelongsToMany

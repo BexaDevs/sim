@@ -44,7 +44,7 @@ Google Play بتوقّع التطبيق بمفتاحها (Play App Signing). ع�
 - App name: `SimPing`
 - Default language: العربية (ar)، وضيف الإنجليزية ترجمة.
 - App or game: App
-- Free or paid: **Free** (الاشتراك بيندفع على الموقع، والتطبيق نفسه ما فيه شراء).
+- Free or paid: **Free** (ما في أي دفع بالتطبيق ولا بالموقع، والتفعيل من الإدارة).
 
 ## 4. صفحة المتجر (Store listing)
 

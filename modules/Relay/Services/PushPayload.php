@@ -12,10 +12,16 @@ final class PushPayload
 
     public static function forEnvelope(EventEnvelope $envelope): string
     {
-        $base = ['v' => 1, 'kind' => 'sms', 'envelope_id' => $envelope->id, 'line_id' => $envelope->event->line_id];
+        $base = ['v' => 1, 'kind' => 'sms', 'envelope_id' => $envelope->id, 'line_id' => $envelope->event->line_id, 'r' => self::receipt($envelope->id)];
         $inline = self::encode([...$base, 'c' => $envelope->ciphertext]);
 
         return strlen($inline) <= self::MAX_BYTES ? $inline : self::encode([...$base, 'fetch' => true]);
+    }
+
+    /** Proves a "notification shown" report came from the device this envelope was pushed to. */
+    public static function receipt(int $envelopeId): string
+    {
+        return substr(hash_hmac('sha256', "push-shown|{$envelopeId}", (string) config('app.key')), 0, 32);
     }
 
     /** @param array<string, string> $text per-language status text (never message content) */

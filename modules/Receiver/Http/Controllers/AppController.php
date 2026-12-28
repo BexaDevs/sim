@@ -27,14 +27,6 @@ class AppController
         return Inertia::render('Receiver::Line', ['line' => $this->own($request, $line)->toDTO()]);
     }
 
-    public function pay(Request $request, int $line): Response
-    {
-        return Inertia::render('Receiver::Pay', [
-            'line' => $this->own($request, $line)->toDTO(),
-            'price_micro_per_month' => (int) Settings::get('price_micro_per_month', 0),
-        ]);
-    }
-
     public function pair(): Response
     {
         return Inertia::render('Receiver::Pair', [

@@ -45,6 +45,11 @@ class SimSync
                 $present[] = (int) $sim['subscription_id'];
                 $line = Line::query()->firstOrNew(['sender_device_id' => $device->id, 'subscription_id' => (int) $sim['subscription_id']]);
                 $isNew = ! $line->exists;
+                // A number the admin added in advance is waiting for its phone: this SIM takes it, with its period.
+                if ($isNew && $reserved = Line::query()->where('user_id', $device->user_id)->whereNull('sender_device_id')->orderBy('id')->lockForUpdate()->first()) {
+                    $line = $reserved->fill(['sender_device_id' => $device->id, 'subscription_id' => (int) $sim['subscription_id']]);
+                    $isNew = false;
+                }
                 $line->fill([
                     'user_id' => $device->user_id,
                     'slot_index' => (int) $sim['slot_index'],

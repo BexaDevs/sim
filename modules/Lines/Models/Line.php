@@ -14,7 +14,7 @@ use Modules\Relay\Models\ReceiverDevice;
 class Line extends Model
 {
     protected $fillable = [
-        'user_id', 'sender_device_id', 'subscription_id', 'slot_index', 'carrier', 'label',
+        'user_id', 'sender_device_id', 'subscription_id', 'slot_index', 'carrier', 'label', 'phone_number',
         'expires_at', 'suspended_at', 'max_receivers', 'detached_at',
         'offline_alerted_at', 'battery_alerted_at', 'permission_alerted_at', 'sim_alerted_at', 'expiry_reminded_at',
     ];
@@ -84,12 +84,20 @@ class Line extends Model
         return $ids === [] ? 'empty' : substr(hash('sha256', implode(',', $ids)), 0, 16);
     }
 
+    /** False for a number the admin added whose phone is not linked yet. */
+    public function isLinked(): bool
+    {
+        return $this->sender_device_id !== null;
+    }
+
     /** LineDTO from the API contract. */
     public function toDTO(): array
     {
         return [
             'id' => $this->id,
             'label' => $this->label,
+            'phone_number' => $this->phone_number,
+            'linked' => $this->isLinked(),
             'subscription_id' => $this->subscription_id,
             'slot_index' => $this->slot_index,
             'carrier' => $this->carrier,

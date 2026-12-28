@@ -1,13 +1,12 @@
 <?php
 
-namespace Modules\Billing\Models;
+namespace Modules\Lines\Models;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Lines\Models\Line;
 
-/** Audit log: every change to a line's paid-until date, and who or what made it. */
+/** Audit log: every change to a line's active-until date, and who or what made it. */
 class LineExtension extends Model
 {
     public const UPDATED_AT = null;

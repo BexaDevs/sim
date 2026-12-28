@@ -5,7 +5,6 @@ namespace Tests\Feature\Relay;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Modules\Billing\Models\UsdtInvoice;
 use Modules\Lines\Models\Line;
 use Modules\Lines\Models\PairingCode;
 use Modules\Relay\Models\EventEnvelope;
@@ -73,27 +72,16 @@ class RetentionTest extends TestCase
         $this->assertNull(LineEvent::find($old));
     }
 
-    public function test_old_pairing_codes_and_stale_invoices_are_deleted_paid_kept(): void
+    public function test_old_pairing_codes_are_deleted(): void
     {
         $old = PairingCode::query()->create(['user_id' => $this->line->user_id, 'code' => 'AAAAAAAA', 'expires_at' => now()->subDays(2)]);
         $old->forceFill(['created_at' => now()->subDays(2)])->save();
         $fresh = PairingCode::query()->create(['user_id' => $this->line->user_id, 'code' => 'BBBBBBBB', 'expires_at' => now()->addMinutes(5)]);
 
-        $make = fn (string $status, int $ageDays) => tap(UsdtInvoice::query()->create(['user_id' => $this->line->user_id, 'line_id' => $this->line->id, 'months' => 1, 'amount_micro' => random_int(1, 9_999_999), 'status' => $status, 'expires_at' => now()->subDays($ageDays)]),
-            fn ($i) => $i->forceFill(['created_at' => now()->subDays($ageDays)])->save());
-        $staleExpired = $make('expired', 31);
-        $stalePending = $make('pending', 31);
-        $recentExpired = $make('expired', 5);
-        $paid = $make('paid', 90);
-
         $this->artisan('simping:purge')->assertSuccessful();
 
         $this->assertNull(PairingCode::find($old->id));
         $this->assertNotNull(PairingCode::find($fresh->id));
-        $this->assertNull(UsdtInvoice::find($staleExpired->id));
-        $this->assertNull(UsdtInvoice::find($stalePending->id));
-        $this->assertNotNull(UsdtInvoice::find($recentExpired->id));
-        $this->assertNotNull(UsdtInvoice::find($paid->id));
     }
 
     public function test_purge_is_scheduled_hourly(): void

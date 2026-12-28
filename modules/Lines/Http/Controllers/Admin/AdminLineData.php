@@ -11,7 +11,7 @@ final class AdminLineData
     {
         return [
             ...$line->toDTO(),
-            'user' => $line->relationLoaded('user') && $line->user ? ['id' => $line->user->id, 'name' => $line->user->name, 'email' => $line->user->email] : null,
+            'user' => $line->relationLoaded('user') && $line->user ? ['id' => $line->user->id, 'name' => $line->user->name, 'email' => $line->user->loginName()] : null,
             'sender_name' => $line->sender?->name,
             'detached' => $line->detached_at !== null,
             'max_receivers' => $line->maxReceivers(),

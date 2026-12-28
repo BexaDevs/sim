@@ -4,7 +4,7 @@ namespace Modules\Receiver;
 
 use App\Support\Modules\Module;
 
-/** The customer's receiver app (PWA): lines, decrypted messages, pairing and payment. */
+/** The customer's receiver app (PWA): lines, decrypted messages and pairing. */
 class ReceiverModule extends Module
 {
     public string $id = 'receiver';

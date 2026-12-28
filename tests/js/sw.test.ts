@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from 'vitest';
 import fixture from '../Fixtures/sealed_box.json';
-import { notificationFor, type NotifyDeps } from '../../resources/js/sw/handlers';
+import { notificationFor, receiptFor, type NotifyDeps } from '../../resources/js/sw/handlers';
 import type { EnvelopeDTO, LineDTO } from '../../resources/js/receiver/types';
 
 const keys = { publicKey: fixture.public_key, privateKey: fixture.private_key };
@@ -85,6 +85,35 @@ describe('sms', () => {
             expect(n.options.data).toEqual({ url: '/app/lines/5' });
         }
     });
+});
+
+describe('locked phone', () => {
+    const payload = { v: 1, kind: 'sms', envelope_id: 21, line_id: 5, c: box('turkish') };
+
+    test('storage that fails still shows the code', async () => {
+        const broken = async () => { throw new Error('storage locked'); };
+        const n = await notificationFor(payload, deps({ putEnvelopes: broken, getLine: broken }));
+        expect(n.title).toBe('🔐 482913');
+    });
+
+    test('storage or network that hangs never blocks the notification', async () => {
+        vi.useFakeTimers();
+        const hang = () => new Promise<never>(() => {});
+        const stored = notificationFor(payload, deps({ putEnvelopes: hang, getLine: hang }));
+        await vi.advanceTimersByTimeAsync(4_000);
+        const fetched = notificationFor({ ...payload, c: undefined, fetch: true }, deps({ fetchEnvelope: hang }));
+        await vi.advanceTimersByTimeAsync(7_000);
+        const [a, b] = await Promise.all([stored, fetched]);
+        vi.useRealTimers();
+        expect(a.title).toBe('🔐 482913');
+        expect(b.options.body).toBe('رسالة جديدة');
+    });
+});
+
+test('only a message push with a receipt is confirmed', () => {
+    expect(receiptFor({ v: 1, kind: 'sms', envelope_id: 9, line_id: 5, r: 'abc' })).toEqual({ url: '/api/push/shown/9', body: '{"receipt":"abc"}' });
+    expect(receiptFor({ v: 1, kind: 'sms', envelope_id: 9, line_id: 5 })).toBeNull();
+    expect(receiptFor({ v: 1, kind: 'alert', line_id: 1, code: 'x', text: {} })).toBeNull();
 });
 
 describe('alert and junk', () => {

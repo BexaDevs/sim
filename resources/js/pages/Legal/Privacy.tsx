@@ -3,7 +3,7 @@ import { useT } from '../../lib/i18n';
 
 type Section = { h: string; p: string[] };
 
-const UPDATED = '2026-12-20';
+const UPDATED = '2026-12-28';
 
 const TEXT: Record<'ar' | 'en', { title: string; intro: string; sections: Section[] }> = {
     ar: {
@@ -14,7 +14,7 @@ const TEXT: Record<'ar' | 'en', { title: string; intro: string; sections: Sectio
                 'حسابك: الاسم والإيميل وكلمة السر (محفوظة مشفّرة بطريقة لا ترجع).',
                 'من جوال الأندرويد المرسِل: رسائل SMS الواردة على الشرائح، ومعلومات الشريحة (رقم المنفذ واسم الشركة)، وحالة الجوال (البطارية، نوع الشبكة، الصلاحيات، نسخة التطبيق) لحتى نبيّنلك إذا الجوال شغّال.',
                 'من أجهزة الاستقبال: اسم الجهاز، ومفتاح التشفير العام، واشتراك الإشعارات.',
-                'الدفع: سجل الاشتراكات والقسائم ومبلغ وعنوان التحويل بالـ USDT إذا دفعت فيه.',
+                'الخط: رقم الهاتف إذا أضافته الإدارة، وتاريخ التفعيل والانتهاء.',
             ] },
             { h: 'محتوى رسائلك مشفّر من طرف لطرف', p: [
                 'كل رسالة بتتشفّر على جوال الأندرويد قبل ما تطلع منه، بمفتاح جهاز الاستقبال تبعك. مفتاح فك التشفير ما بيطلع أبداً من جهاز الاستقبال.',
@@ -45,7 +45,7 @@ const TEXT: Record<'ar' | 'en', { title: string; intro: string; sections: Sectio
                 'Your account: name, email and password (stored as a one-way hash).',
                 'From the Android sender phone: incoming SMS on its SIM cards, SIM details (slot and carrier), and phone status (battery, network type, permissions, app version) so we can show whether the phone is working.',
                 'From receiving devices: device name, its public encryption key and its push subscription.',
-                'Payments: subscription and voucher history, and the USDT amount and address if you pay with it.',
+                'Your line: its phone number if the administrator added it, and its activation and expiry dates.',
             ] },
             { h: 'Your messages are end-to-end encrypted', p: [
                 'Every message is encrypted on the Android phone before it leaves, with your receiving device\'s key. The key that decrypts it never leaves the receiving device.',

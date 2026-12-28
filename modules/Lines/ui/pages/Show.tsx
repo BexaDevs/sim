@@ -7,15 +7,16 @@ import type { AdminLine } from '../components/types';
 
 type Sender = { id: number; name: string; app_version: string | null; revoked: boolean; battery: number | null; charging: boolean | null; network: string | null; sms_permission: boolean | null };
 type Receiver = { id: number; name: string; push: boolean; last_seen_at: string | null };
-type Delivery = { id: number; receiver: string | null; status: string; attempts: number; error: string | null; created_at: string | null; pushed_at: string | null; delivered_at: string | null };
+type Delivery = { id: number; receiver: string | null; status: string; attempts: number; error: string | null; created_at: string | null; pushed_at: string | null; delivered_at: string | null; shown_at: string | null };
 type Extension = { id: number; months: number | null; days: number | null; source: string; reference: string | null; note: string | null; admin: string | null; expires_after: string; created_at: string | null };
 
 export default function Show({ line, sender, receivers, deliveries = [], extensions }: { line: AdminLine; sender: Sender | null; receivers: Receiver[]; deliveries?: Delivery[]; extensions: Extension[] }) {
     const { t, date } = useT();
     const can = useCan();
     const manage = can('lines.manage');
-    const extend = useForm({ months: 1, note: '' });
+    const extend = useForm({ months: 12, note: '' });
     const limit = useForm({ max_receivers: line.max_receivers });
+    const details = useForm({ label: line.label, phone_number: line.phone_number ?? '' });
     const post = (url: string, question: string) => confirm(question) && router.post(url, {}, { preserveScroll: true });
 
     const submitExtend = (e: FormEvent) => {
@@ -67,6 +68,31 @@ export default function Show({ line, sender, receivers, deliveries = [], extensi
                         </dd>
                     </div>
                 </dl>
+                {!line.linked && <p className="mt-4 text-sm text-[#a35f00]">{t('lines.not_linked_hint')}</p>}
+                {manage && (
+                    <form
+                        className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            details.put(`/admin/lines/${line.id}`, { preserveScroll: true });
+                        }}
+                    >
+                        <Field label={t('lines.label')} error={details.errors.label}>
+                            <Input value={details.data.label} maxLength={60} onChange={(e) => details.setData('label', e.target.value)} required />
+                        </Field>
+                        <Field label={t('lines.phone_number')} error={details.errors.phone_number}>
+                            <Input type="tel" dir="ltr" value={details.data.phone_number} onChange={(e) => details.setData('phone_number', e.target.value)} />
+                        </Field>
+                        <Button type="submit" disabled={details.processing}>
+                            {t('admin.save')}
+                        </Button>
+                        {!line.linked && (
+                            <Button type="button" variant="danger" onClick={() => confirm(t('admin.confirm')) && router.delete(`/admin/lines/${line.id}`)}>
+                                {t('admin.delete')}
+                            </Button>
+                        )}
+                    </form>
+                )}
             </Card>
 
             {sender && (
@@ -140,6 +166,7 @@ export default function Show({ line, sender, receivers, deliveries = [], extensi
                             <td className="px-3 py-2">
                                 <Badge tone={d.status === 'sent' ? 'green' : d.status === 'failed' ? 'red' : 'slate'}>{t(`push.${d.status}`)}</Badge>
                                 {d.attempts > 1 && <span className="ms-2 text-xs text-slate-500">×{d.attempts}</span>}
+                                {d.shown_at && <span className="ms-2 text-xs text-green-700">{t('lines.shown')}</span>}
                                 {d.delivered_at && <span className="ms-2 text-xs text-green-700">{t('lines.opened')}</span>}
                             </td>
                             <td className="px-3 py-2 font-mono text-xs text-slate-600" dir="ltr">{d.error ?? ''}</td>
@@ -152,7 +179,7 @@ export default function Show({ line, sender, receivers, deliveries = [], extensi
                 {manage && (
                     <form onSubmit={submitExtend} className="mb-4 grid gap-3 sm:grid-cols-[8rem_1fr_auto] sm:items-end">
                         <Field label={t('lines.months')} error={extend.errors.months}>
-                            <Input type="number" min={1} max={24} value={extend.data.months} onChange={(e) => extend.setData('months', Number(e.target.value))} />
+                            <Input type="number" min={1} max={60} value={extend.data.months} onChange={(e) => extend.setData('months', Number(e.target.value))} />
                         </Field>
                         <Field label={t('lines.note')} error={extend.errors.note}>
                             <Input value={extend.data.note} onChange={(e) => extend.setData('note', e.target.value)} />

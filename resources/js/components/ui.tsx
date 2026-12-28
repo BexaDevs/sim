@@ -211,13 +211,8 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
 
 const toneOf: Record<string, "green" | "red" | "amber" | "slate"> = {
     active: "green",
-    paid: "green",
-    matched: "green",
-    resolved: "green",
     expired: "red",
     suspended: "amber",
-    review: "amber",
-    pending: "slate",
 };
 
 export function StatusBadge({

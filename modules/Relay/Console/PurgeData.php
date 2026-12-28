@@ -5,7 +5,6 @@ namespace Modules\Relay\Console;
 use App\Support\Settings;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Billing\Models\UsdtInvoice;
 use Modules\Lines\Models\PairingCode;
 use Modules\Relay\Models\EventEnvelope;
 use Modules\Relay\Models\LineEvent;
@@ -15,7 +14,7 @@ class PurgeData extends Command
 {
     protected $signature = 'simping:purge';
 
-    protected $description = 'Delete delivered/old envelopes, old event metadata, pairing codes and stale invoices';
+    protected $description = 'Delete delivered/old envelopes, old event metadata and pairing codes';
 
     private const BATCH = 1000;
 
@@ -26,7 +25,6 @@ class PurgeData extends Command
             'undelivered envelopes' => $this->purge(EventEnvelope::query()->whereNull('delivered_at')->where('created_at', '<', now()->subDays((int) Settings::get('undelivered_days', 7)))),
             'events' => $this->purge(LineEvent::query()->where('created_at', '<', now()->subDays((int) Settings::get('event_meta_days', 30)))),
             'pairing codes' => $this->purge(PairingCode::query()->where('created_at', '<', now()->subDay())),
-            'stale invoices' => $this->purge(UsdtInvoice::query()->whereIn('status', ['pending', 'expired'])->where('expires_at', '<', now()->subDays(30))),
         ];
         foreach ($counts as $what => $n) {
             $this->line("{$what}: {$n}");

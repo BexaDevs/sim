@@ -13,15 +13,44 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, HasRoles, Notifiable;
 
-    /** Staff (admin panel) users; customers have no role. */
     public function lines(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(\Modules\Lines\Models\Line::class);
     }
 
+    /** Staff (admin panel) users; customers have no role. */
     public function isStaff(): bool
     {
         return $this->hasAnyRole(["super-admin", "admin"]);
+    }
+
+    /** Stored email of an account the admin made with a number only: "905551234567@s.bexaplus.com". */
+    public static function phoneLogin(string $phone): string
+    {
+        return preg_replace('/\D+/', '', $phone).'@'.self::phoneHost();
+    }
+
+    /** What the customer types to sign in: the number for such accounts, otherwise the email. */
+    public function loginName(): string
+    {
+        [$name, $host] = array_pad(explode('@', $this->email, 2), 2, '');
+
+        return $host === self::phoneHost() && ctype_digit($name) ? $name : $this->email;
+    }
+
+    /** Validation rule: nobody may register an address reserved for number accounts. */
+    public static function notPhoneLogin(): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) {
+            if (str_ends_with(strtolower((string) $value), '@'.self::phoneHost())) {
+                $fail(__('auth.email_reserved'));
+            }
+        };
+    }
+
+    private static function phoneHost(): string
+    {
+        return strtolower(parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost');
     }
 
     /**

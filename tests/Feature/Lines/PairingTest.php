@@ -93,16 +93,29 @@ class PairingTest extends TestCase
         $this->assertSame(2, Line::count());
     }
 
-    public function test_new_lines_start_expired_or_get_trial_days_when_configured(): void
+    public function test_new_lines_are_active_for_12_months_or_the_configured_period(): void
     {
-        $this->pair($this->codeFor(User::factory()->create()), 1);
-        $this->assertSame('expired', Line::first()->status());
+        $this->pair($this->codeFor(User::factory()->create()), 2);
+        foreach (Line::all() as $line) {
+            $this->assertSame('active', $line->status());
+            $this->assertEqualsWithDelta(now()->addMonthsNoOverflow(12)->timestamp, $line->expires_at->timestamp, 5);
+        }
 
-        \App\Support\Settings::set('trial_days', 3);
+        \App\Support\Settings::set('default_months', 0);
         $this->pair($this->codeFor(User::factory()->create()), 1);
-        $line = Line::latest('id')->first();
-        $this->assertSame('active', $line->status());
-        $this->assertEqualsWithDelta(now()->addDays(3)->timestamp, $line->expires_at->timestamp, 5);
+        $this->assertSame('expired', Line::latest('id')->first()->status());
+    }
+
+    public function test_linking_again_does_not_reactivate_a_suspended_or_expired_customer(): void
+    {
+        foreach (['suspended_at' => now(), 'expires_at' => now()->subDay()] as $column => $value) {
+            $user = User::factory()->create();
+            $this->pair($this->codeFor($user), 1);
+            Line::where('user_id', $user->id)->update([$column => $value]);
+
+            $this->pair($this->codeFor($user), 1);
+            $this->assertNull(Line::where('user_id', $user->id)->latest('id')->first()->expires_at, $column);
+        }
     }
 
     public function test_customer_cannot_see_other_customers_lines(): void
@@ -114,6 +127,6 @@ class PairingTest extends TestCase
 
         $lines = $this->actingAs($bob)->getJson('/app/api/lines')->assertOk()->json('lines');
         $this->assertCount(1, $lines);
-        $this->assertSame(['id', 'label', 'subscription_id', 'slot_index', 'carrier', 'status', 'expires_at', 'online', 'last_seen_at', 'key_set_version'], array_keys($lines[0]));
+        $this->assertSame(['id', 'label', 'phone_number', 'linked', 'subscription_id', 'slot_index', 'carrier', 'status', 'expires_at', 'online', 'last_seen_at', 'key_set_version'], array_keys($lines[0]));
     }
 }

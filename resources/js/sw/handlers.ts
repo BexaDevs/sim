@@ -20,8 +20,11 @@ const NEW_MESSAGE = { ar: 'رسالة جديدة', en: 'New message' };
 const MAX_BODY = 120;
 // Safari gives a push handler little time: past this we show "New message" rather than nothing.
 const OPEN_TIMEOUT_MS = 5_000;
+// Local storage can hang or be unavailable while the iPhone is locked: never wait long for it.
+const STORE_TIMEOUT_MS = 1_500;
+const FETCH_TIMEOUT_MS = 6_000;
 
-type SmsPayload = { v: 1; kind: 'sms'; envelope_id: number; line_id: number; c?: string; fetch?: boolean };
+type SmsPayload = { v: 1; kind: 'sms'; envelope_id: number; line_id: number; c?: string; fetch?: boolean; r?: string };
 type AlertPayload = { v: 1; kind: 'alert'; line_id: number | null; code: string; text: Partial<Record<'ar' | 'en', string>> };
 
 function cut(text: string): string {
@@ -42,14 +45,17 @@ function isAlert(p: unknown): p is AlertPayload {
     return !!o && o.kind === 'alert' && typeof o.text === 'object' && o.text !== null;
 }
 
-/** Never throws and never hangs: a push that shows no notification makes Safari revoke the subscription. */
-async function safeOpen(open: typeof openEnvelope, ciphertext: string, keys: StoredDevice['keys']) {
+/**
+ * Resolves to `fallback` when the work fails or takes too long. Never throws and never hangs:
+ * a push that shows no notification makes Safari revoke the subscription.
+ */
+export async function within<T, F>(ms: number, work: () => Promise<T>, fallback: F): Promise<T | F> {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const timeout = new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), OPEN_TIMEOUT_MS);
+    const timeout = new Promise<F>((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
     });
     try {
-        return await Promise.race([open(ciphertext, keys).catch(() => null), timeout]);
+        return await Promise.race([Promise.resolve().then(work).catch(() => fallback), timeout]);
     } finally {
         clearTimeout(timer);
     }
@@ -66,22 +72,25 @@ export async function notificationFor(payload: unknown, deps: NotifyDeps): Promi
 
     const url = `/app/lines/${payload.line_id}`;
     const tag = `env-${payload.envelope_id}`;
-    let envelope: EnvelopeDTO | null = null;
-    try {
-        envelope = payload.c
-            ? { id: payload.envelope_id, event_id: 0, line_id: payload.line_id, type: 'sms', received_at: new Date().toISOString(), ciphertext: payload.c }
-            : await deps.fetchEnvelope(payload.envelope_id, payload.line_id);
-        if (envelope) await deps.putEnvelopes([envelope]);
-    } catch {
-        envelope = null;
-    }
-    const message = envelope && deps.device ? await safeOpen(deps.open ?? openEnvelope, envelope.ciphertext, deps.device.keys) : null;
+    const envelope: EnvelopeDTO | null = payload.c
+        ? { id: payload.envelope_id, event_id: 0, line_id: payload.line_id, type: 'sms', received_at: new Date().toISOString(), ciphertext: payload.c }
+        : await within(FETCH_TIMEOUT_MS, () => deps.fetchEnvelope(payload.envelope_id, payload.line_id), null);
+    // Storing is a convenience (the page can fetch it later): a failure must not hide the message.
+    if (envelope) await within(STORE_TIMEOUT_MS, () => deps.putEnvelopes([envelope]), undefined);
+    const device = deps.device;
+    const message = envelope && device ? await within(OPEN_TIMEOUT_MS, () => (deps.open ?? openEnvelope)(envelope.ciphertext, device.keys), null) : null;
     if (!message) {
         return generic(deps.locale, url, tag);
     }
 
     const code = extractCode(message.body);
-    const line = await deps.getLine(payload.line_id);
+    const line = await within(STORE_TIMEOUT_MS, () => deps.getLine(payload.line_id), null);
     const title = code ? `🔐 ${code}` : (line?.label || line?.carrier || 'SimPing');
     return { title, options: { body: cut(`${message.from}: ${message.body}`), tag, data: { url } } };
+}
+
+/** Where to confirm that this push was displayed, or null when it carries no receipt (alerts, tests). */
+export function receiptFor(payload: unknown): { url: string; body: string } | null {
+    if (!isSms(payload) || typeof payload.r !== 'string') return null;
+    return { url: `/api/push/shown/${payload.envelope_id}`, body: JSON.stringify({ receipt: payload.r }) };
 }

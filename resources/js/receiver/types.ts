@@ -3,8 +3,11 @@ import type { KeyPair } from './crypto';
 export type LineDTO = {
     id: number;
     label: string | null;
-    subscription_id: number;
-    slot_index: number;
+    phone_number: string | null;
+    /** false: the admin added the number, its phone is not linked yet */
+    linked: boolean;
+    subscription_id: number | null;
+    slot_index: number | null;
     carrier: string | null;
     status: 'active' | 'expired' | 'suspended';
     expires_at: string | null;
@@ -20,17 +23,6 @@ export type EnvelopeDTO = {
     type: string;
     received_at: string;
     ciphertext: string;
-};
-
-export type InvoiceDTO = {
-    id: number;
-    line_id: number;
-    months: number;
-    address: string;
-    amount: string;
-    status: 'pending' | 'paid' | 'expired';
-    expires_at: string;
-    paid_at: string | null;
 };
 
 /** This browser's receiver device: registered for one user, with its key pair. */

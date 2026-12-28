@@ -1,14 +1,14 @@
 <?php
 
-namespace Modules\Billing\Services;
+namespace Modules\Lines\Services;
 
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Modules\Billing\Models\LineExtension;
+use Modules\Lines\Models\LineExtension;
 use Modules\Lines\Models\Line;
 
-/** The only place a line's expires_at moves forward. Paid time stacks on unexpired time. */
+/** The only place a line's expires_at moves forward. New time stacks on unexpired time. */
 class Extender
 {
     public function extend(Line $line, int $months, string $source, ?string $reference = null, ?string $note = null, ?User $admin = null): LineExtension

@@ -1,7 +1,9 @@
 export type AdminLine = {
     id: number;
     label: string;
-    slot_index: number;
+    phone_number: string | null;
+    linked: boolean;
+    slot_index: number | null;
     carrier: string | null;
     status: 'active' | 'expired' | 'suspended';
     expires_at: string | null;

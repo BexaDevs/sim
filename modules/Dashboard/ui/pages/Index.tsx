@@ -11,7 +11,7 @@ type Stats = {
     events_24h: number;
     push_failed_24h: number;
     push_latency_ms: number | null;
-    payments_in_review: number;
+    unlinked_lines: number;
 };
 
 export default function Index({ stats }: { stats: Stats }) {
@@ -34,7 +34,7 @@ export default function Index({ stats }: { stats: Stats }) {
                     <Stat icon={<IconTile href="message" color="#007aff" />} label={t('dash.events_24h')} value={number(stats.events_24h)} />
                     <Stat icon={<IconTile href="bell" color={stats.push_failed_24h ? '#ff3b30' : '#ff9500'} />} label={t('dash.push_failed_24h')} value={number(stats.push_failed_24h)} tone={stats.push_failed_24h ? 'red' : undefined} />
                     <Stat icon={<IconTile href="clock" color="#5856d6" />} label={t('dash.push_latency')} value={stats.push_latency_ms == null ? '—' : `${number(stats.push_latency_ms)} ms`} />
-                    <Stat icon={<IconTile href="/admin/billing/payments" color={stats.payments_in_review ? '#ff3b30' : undefined} />} label={t('dash.payments_review')} value={number(stats.payments_in_review)} tone={stats.payments_in_review ? 'red' : undefined} />
+                    <Stat icon={<IconTile href="/admin/lines" color="#30b0c7" />} label={t('dash.unlinked_lines')} value={number(stats.unlinked_lines)} />
                 </div>
             </section>
         </>

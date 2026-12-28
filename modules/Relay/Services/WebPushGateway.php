@@ -31,7 +31,7 @@ class WebPushGateway implements PushGateway
 
                 continue;
             }
-            $webPush->queueNotification($this->subscription($device), PushPayload::forEnvelope($envelope), self::OPTIONS);
+            $webPush->queueNotification($this->subscription($device), PushPayload::forEnvelope($envelope), self::optionsFor($envelope));
             $queued[] = $envelope;
         }
 
@@ -71,6 +71,12 @@ class WebPushGateway implements PushGateway
         }
 
         return $ok;
+    }
+
+    /** Repeats share a topic, so a phone that was offline receives one of them, not all. */
+    private static function optionsFor(EventEnvelope $envelope): array
+    {
+        return $envelope->push_attempts === 0 ? self::OPTIONS : [...self::OPTIONS, 'topic' => md5("env-{$envelope->id}")];
     }
 
     private function record(EventEnvelope $envelope, MessageSentReport $report): void

@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('line_id')->constrained()->cascadeOnDelete();
             $table->unsignedTinyInteger('months')->nullable();
             $table->unsignedSmallInteger('days')->nullable();
-            $table->enum('source', ['manual', 'voucher', 'usdt', 'trial']);
+            $table->string('source', 20);
             $table->string('reference', 100)->nullable();
             $table->string('note', 255)->nullable();
             $table->foreignId('admin_id')->nullable()->constrained('users')->nullOnDelete();
@@ -21,23 +21,10 @@ return new class extends Migration
             $table->timestamp('expires_after');
             $table->timestamp('created_at')->nullable();
         });
-
-        Schema::create('vouchers', function (Blueprint $table) {
-            $table->id();
-            $table->char('code', 12)->unique();
-            $table->unsignedTinyInteger('months');
-            $table->string('batch', 64)->index();
-            $table->foreignId('created_by')->constrained('users');
-            $table->foreignId('redeemed_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->foreignId('line_id')->nullable()->constrained()->nullOnDelete();
-            $table->timestamp('redeemed_at')->nullable();
-            $table->timestamps();
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('vouchers');
         Schema::dropIfExists('line_extensions');
     }
 };

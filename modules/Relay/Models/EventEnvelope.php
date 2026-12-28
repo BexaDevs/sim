@@ -16,7 +16,7 @@ class EventEnvelope extends Model
 
     protected function casts(): array
     {
-        return ['pushed_at' => 'datetime', 'delivered_at' => 'datetime', 'push_attempts' => 'integer'];
+        return ['pushed_at' => 'datetime', 'delivered_at' => 'datetime', 'shown_at' => 'datetime', 'push_attempts' => 'integer'];
     }
 
     public function event(): BelongsTo

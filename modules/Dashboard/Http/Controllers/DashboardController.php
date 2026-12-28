@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Support\Settings;
 use Inertia\Inertia;
 use Inertia\Response;
-use Modules\Billing\Models\UsdtTransfer;
 use Modules\Lines\Models\Line;
 use Modules\Relay\Models\EventEnvelope;
 use Modules\Relay\Models\LineEvent;
@@ -28,7 +27,7 @@ class DashboardController
             'events_24h' => LineEvent::query()->where('created_at', '>=', $since)->count(),
             'push_failed_24h' => EventEnvelope::query()->where('created_at', '>=', $since)->where('push_status', 'failed')->count(),
             'push_latency_ms' => $this->medianLatencyMs($since),
-            'payments_in_review' => UsdtTransfer::query()->where('status', 'review')->count(),
+            'unlinked_lines' => Line::query()->whereNull('sender_device_id')->count(),
         ]]);
     }
 

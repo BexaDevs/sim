@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\Feature\Billing;
+namespace Tests\Feature\Lines;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Modules\Billing\Models\LineExtension;
-use Modules\Billing\Services\Extender;
+use Modules\Lines\Models\LineExtension;
+use Modules\Lines\Services\Extender;
 use Tests\Support\MakesLines;
 use Tests\TestCase;
 

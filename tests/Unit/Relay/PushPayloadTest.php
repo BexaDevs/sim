@@ -25,13 +25,13 @@ class PushPayloadTest extends TestCase
     public function test_small_ciphertext_is_inlined(): void
     {
         $json = json_decode(PushPayload::forEnvelope($this->envelope('QUJD')), true);
-        $this->assertSame(['v' => 1, 'kind' => 'sms', 'envelope_id' => 11, 'line_id' => 7, 'c' => 'QUJD'], $json);
+        $this->assertSame(['v' => 1, 'kind' => 'sms', 'envelope_id' => 11, 'line_id' => 7, 'r' => PushPayload::receipt(11), 'c' => 'QUJD'], $json);
     }
 
     public function test_payload_over_3000_bytes_switches_to_fetch(): void
     {
         $payload = PushPayload::forEnvelope($this->envelope(str_repeat('A', 3000)));
-        $this->assertSame(['v' => 1, 'kind' => 'sms', 'envelope_id' => 11, 'line_id' => 7, 'fetch' => true], json_decode($payload, true));
+        $this->assertSame(['v' => 1, 'kind' => 'sms', 'envelope_id' => 11, 'line_id' => 7, 'r' => PushPayload::receipt(11), 'fetch' => true], json_decode($payload, true));
 
         $edge = str_repeat('A', 3000 - strlen(PushPayload::forEnvelope($this->envelope(''))));
         $this->assertSame(3000, strlen(PushPayload::forEnvelope($this->envelope($edge))));

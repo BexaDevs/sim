@@ -28,7 +28,7 @@
     <string name="status_lines">الخطوط</string>
     <string name="status_no_lines">لسا ما انلقت شريحة. اسمح بقراءة الشرائح تحت.</string>
     <string name="line_active">فعّال</string>
-    <string name="line_inactive">غير فعّال: جدّد الاشتراك من صفحة المستقبِل</string>
+    <string name="line_inactive">غير فعّال: تواصل مع الإدارة لتفعيله</string>
     <string name="status_last_sent">آخر رسالة انبعتت %1$s</string>
     <string name="status_nothing_sent">لسا ما انبعتت أي رسالة</string>
     <string name="setup_title">تأكد إنه يضل شغّال</string>

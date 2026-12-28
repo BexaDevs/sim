@@ -22,18 +22,6 @@ const PATHS: Record<string, ReactNode> = {
             <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
         </>
     ),
-    "/admin/billing/vouchers": (
-        <>
-            <path d="M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.5a2 2 0 0 0 0 4v1.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V14a2 2 0 0 0 0-4z" />
-            <path d="M14.5 6.5v11" strokeDasharray="2 2" />
-        </>
-    ),
-    "/admin/billing/payments": (
-        <>
-            <rect x="2.5" y="5.5" width="19" height="13" rx="2.5" />
-            <path d="M2.5 10h19M6.5 15h4" />
-        </>
-    ),
     "/admin/settings": (
         <>
             <circle cx="12" cy="12" r="3" />
@@ -72,8 +60,6 @@ export const TILE_COLOR: Record<string, string> = {
     "/admin": "#007aff",
     "/admin/lines": "#34c759",
     "/admin/customers": "#ff9500",
-    "/admin/billing/vouchers": "#af52de",
-    "/admin/billing/payments": "#30b0c7",
     "/admin/settings": "#8e8e93",
 };
 

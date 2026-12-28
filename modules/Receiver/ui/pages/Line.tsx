@@ -1,4 +1,4 @@
-import { Head, Link } from "@inertiajs/react";
+import { Head } from "@inertiajs/react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "../../../../resources/js/components/ui";
 import { useT } from "../../../../resources/js/lib/i18n";
@@ -76,6 +76,22 @@ function Messages({ line }: { line: LineDTO }) {
             .then(() => load());
     }, [load]);
 
+    // New messages appear without reopening the page: on each push, and when the app comes back to the front.
+    useEffect(() => {
+        const refresh = () => {
+            if (document.visibilityState === "visible") void load();
+        };
+        const onPush = (e: MessageEvent) => {
+            if ((e.data as { type?: string } | null)?.type === "simping:push") refresh();
+        };
+        document.addEventListener("visibilitychange", refresh);
+        navigator.serviceWorker?.addEventListener("message", onPush);
+        return () => {
+            document.removeEventListener("visibilitychange", refresh);
+            navigator.serviceWorker?.removeEventListener("message", onPush);
+        };
+    }, [load]);
+
     if (items === null)
         return <p className="py-10 text-center text-ios-label">…</p>;
     if (items.length === 0)
@@ -124,23 +140,11 @@ export default function Line({ line }: { line: LineDTO }) {
                 <h1 className="text-[26px] font-bold tracking-tight">
                     {lineName(line)}
                 </h1>
-                <Link
-                    href={`/app/lines/${line.id}/pay`}
-                    className="text-sm text-slate-600 underline"
-                >
-                    {t("app.renew")}
-                </Link>
             </div>
             {line.status !== "active" && (
-                <Link
-                    href={`/app/lines/${line.id}/pay`}
-                    className="mb-4 block rounded-2xl bg-red-50 p-4 text-red-700"
-                >
-                    {t(`app.inactive.${line.status}`)}{" "}
-                    <span className="font-semibold underline">
-                        {t("app.renew_now")}
-                    </span>
-                </Link>
+                <p className="mb-4 rounded-2xl bg-red-50 p-4 text-red-700">
+                    {t(`app.inactive.${line.status}`)}
+                </p>
             )}
             <Messages line={line} />
         </SetupGate>
